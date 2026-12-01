@@ -2,6 +2,13 @@
 <html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8">
+<script>
+/* Language: saved choice (cookie) first, then the phone/browser language. Crawlers are never redirected. */
+(function(){try{var here=document.documentElement.lang,m=document.cookie.match(/(?:^|; )lang=(ar|fr)/),want=m&&m[1];
+if(!want&&!/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)){var l=navigator.languages||[navigator.language||''];for(var i=0;i<l.length;i++){var c=(l[i]||'').slice(0,2).toLowerCase();if(c==='ar'||c==='fr'){want=c;break}}}
+if(want&&want!==here){location.replace((want==='fr'?'fr.html':'./')+location.hash);return}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');if(a)document.cookie='lang='+a.getAttribute('hreflang')+'; Max-Age=31536000; Path=/; SameSite=Lax'})}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Maître Elkhalifi Abdelkrim | Avocat</title>
 <meta name="description" content="Cabinet de Maître Elkhalifi Abdelkrim, avocat inscrit au Barreau. Droit de la famille, du travail, immobilier, des affaires et pénal. Prise de rendez-vous au cabinet ou par WhatsApp.">
@@ -53,7 +60,7 @@
    <a href="#faq">FAQ</a>
    <a href="#contact">Contact</a>
   </nav>
-  <a class="lang" href="index.html" hreflang="ar" lang="ar">العربية</a>
+  <a class="lang" href="./" hreflang="ar" lang="ar">العربية</a>
   <a class="btn btn-main" href="#contact">Prendre rendez-vous</a>
   <button class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Ouvrir le menu"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
  </div>
@@ -237,7 +244,7 @@
  <div class="wrap">
   <div><h3>Maître Elkhalifi Abdelkrim</h3><p>Avocat au Barreau de Casablanca</p></div>
   <div><h3>Le site</h3><ul><li><a href="#areas">Domaines</a></li><li><a href="#about">Le cabinet</a></li><li><a href="#articles">Articles</a></li><li><a href="#contact">Contact</a></li></ul></div>
-  <div><h3>Contact</h3><ul><li>06 63 41 74 73</li><li><span class="ph">contact@example.ma</span></li><li><a href="index.html" lang="ar">النسخة العربية</a></li></ul></div>
+  <div><h3>Contact</h3><ul><li>06 63 41 74 73</li><li><span class="ph">contact@example.ma</span></li><li><a href="./" hreflang="ar" lang="ar">النسخة العربية</a></li></ul></div>
   <p class="legal">Ce site présente le cabinet et ses domaines d'activité. Il ne constitue ni une publicité ni une consultation juridique. Les informations publiées sont générales et ne remplacent pas l'étude de votre dossier par un avocat. © <span id="y">2026</span></p>
  </div>
 </footer>

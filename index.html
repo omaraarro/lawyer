@@ -2,6 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>
+/* Language: saved choice (cookie) first, then the phone/browser language. Crawlers are never redirected. */
+(function(){try{var here=document.documentElement.lang,m=document.cookie.match(/(?:^|; )lang=(ar|fr)/),want=m&&m[1];
+if(!want&&!/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)){var l=navigator.languages||[navigator.language||''];for(var i=0;i<l.length;i++){var c=(l[i]||'').slice(0,2).toLowerCase();if(c==='ar'||c==='fr'){want=c;break}}}
+if(want&&want!==here){location.replace((want==='fr'?'fr.html':'./')+location.hash);return}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');if(a)document.cookie='lang='+a.getAttribute('hreflang')+'; Max-Age=31536000; Path=/; SameSite=Lax'})}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>الأستاذ الخليفي عبد الكريم | محامٍ</title>
 <meta name="description" content="مكتب الأستاذ الخليفي عبد الكريم، محامٍ بهيئة المحامين. قضايا الأسرة، الشغل، العقار، الأعمال والقضايا الجنائية. حجز موعد بالمكتب أو عبر واتساب.">
@@ -239,7 +246,7 @@
  <div class="wrap">
   <div><h3>الأستاذ الخليفي عبد الكريم</h3><p>محامٍ بهيئة المحامين بالدار البيضاء</p></div>
   <div><h3>الموقع</h3><ul><li><a href="#areas">مجالات الممارسة</a></li><li><a href="#about">المكتب</a></li><li><a href="#articles">مقالات</a></li><li><a href="#contact">اتصل بنا</a></li></ul></div>
-  <div><h3>تواصل</h3><ul><li dir="ltr" style="text-align:right">06 63 41 74 73</li><li><span class="ph">contact@example.ma</span></li><li><a href="fr.html" lang="fr">Version française</a></li></ul></div>
+  <div><h3>تواصل</h3><ul><li dir="ltr" style="text-align:right">06 63 41 74 73</li><li><span class="ph">contact@example.ma</span></li><li><a href="fr.html" hreflang="fr" lang="fr">Version française</a></li></ul></div>
   <p class="legal">هذا الموقع للتعريف بالمكتب ومجالات عمله، ولا يشكل إشهاراً ولا استشارة قانونية. المعلومات المنشورة عامة ولا تعوض دراسة ملفكم من طرف محامٍ. © <span id="y">2026</span></p>
  </div>
 </footer>
