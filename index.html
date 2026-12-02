@@ -24,7 +24,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Attorney","name":"الأستاذ الخليفي عبد الكريم","url":"https://elkhalifiabdelkrim.com/","telephone":"+212663417473","email":"abdelkrim.elkhalifi@gmail.com","address":{"@type":"PostalAddress","postalCode":"20600","addressLocality":"الدار البيضاء","addressCountry":"MA"},"availableLanguage":["ar","fr"],"geo":{"@type":"GeoCoordinates","latitude":33.6033131,"longitude":-7.5163551},"hasMap":"https://maps.app.goo.gl/TBDZTzGZH8xp4rPT7","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"19:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"09:00","closes":"18:00"}]}</script>
 </head>
 <body>
@@ -244,9 +244,10 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     <label>التاريخ المفضل<input name="date" type="date"></label>
    </div>
    <label>نبذة قصيرة (اختياري)<textarea name="msg" placeholder="لا تذكروا تفاصيل حساسة هنا، سنناقشها في المكتب"></textarea></label>
-   <button class="btn btn-main" type="submit">إرسال الطلب عبر واتساب</button>
+   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <button class="btn btn-main" type="submit">إرسال الطلب</button>
    <p class="note" id="err" role="alert"></p>
-   <div class="done" id="done" aria-live="polite"><p>طلبكم جاهز. اضغطوا الزر لإرساله إلى المكتب عبر واتساب.</p><a class="btn btn-wa" id="send" href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>فتح واتساب وإرسال الطلب</a></div>
+   <div class="done" id="done" aria-live="polite"><p id="done-t">تم إرسال طلبكم إلى المكتب ✓ سنتصل بكم لتأكيد الموعد. لتسريع الرد يمكنكم أيضاً إرساله عبر واتساب.</p><a class="btn btn-wa" id="send" href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>إرسال عبر واتساب أيضاً</a></div>
    <p class="note">تُستعمل معطياتكم فقط لتحديد الموعد، طبقاً للقانون 09.08 المتعلق بحماية المعطيات الشخصية.</p>
   </form>
  </div>
@@ -282,8 +283,10 @@ if(f)f.addEventListener('submit',e=>{
  err.textContent='';
  const t=`طلب موعد\nالاسم: ${d.name}\nالهاتف: ${d.phone}\nنوع القضية: ${d.topic}`+(d.date?`\nالتاريخ المفضل: ${d.date}`:'')+(d.msg?`\nنبذة: ${d.msg}`:'');
  document.getElementById('send').href=waURL(t);
- document.getElementById('done').classList.add('show');
- document.getElementById('send').focus();
+ const b=f.querySelector('[type=submit]');b.disabled=true;
+ fetch('/api/contact',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(d,{lang:'ar'}))})
+  .then(r=>{if(!r.ok)throw 0}).catch(()=>{document.getElementById('done-t').textContent='تعذر إرسال الطلب عبر الموقع. المرجو إرساله عبر واتساب.'})
+  .then(()=>{b.disabled=false;document.getElementById('done').classList.add('show');document.getElementById('send').focus()});
 });
 const ml=document.getElementById('map-load');
 if(ml)ml.addEventListener('click',()=>{const i=document.createElement('iframe');i.src=ml.dataset.src;i.title=ml.textContent;i.loading='lazy';i.referrerPolicy='no-referrer-when-downgrade';const m=document.getElementById('map');m.classList.add('live');m.appendChild(i)});

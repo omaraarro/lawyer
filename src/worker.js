@@ -38,7 +38,8 @@ const html = (body, status = 200, extra = {}) =>
 const fmtDate = (iso, lang) => { if (!iso) return ''; const [y, m, d] = iso.slice(0, 10).split('-'); return `${+d} ${MONTHS[lang][+m - 1]} ${y}`; };
 const textOf = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const readMinutes = (h) => Math.max(1, Math.round(textOf(h).split(' ').length / 200));
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date(Date.now() + 3600e3).toISOString().slice(0, 10);
+const dayOffset = (n) => new Date(Date.now() + 3600e3 + n * 864e5).toISOString().slice(0, 10);
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 let ready = false;
@@ -48,6 +49,9 @@ async function init(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS articles (id INTEGER PRIMARY KEY AUTOINCREMENT, lang TEXT NOT NULL, title TEXT NOT NULL, category TEXT DEFAULT '', excerpt TEXT DEFAULT '', body TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'draft', published_at TEXT, created_at TEXT, updated_at TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT, ts INTEGER)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS requests (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT, name TEXT, phone TEXT, topic TEXT, pref_date TEXT, msg TEXT, lang TEXT, status TEXT DEFAULT 'new', note TEXT DEFAULT '')`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS appointments (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, time TEXT DEFAULT '', kind TEXT DEFAULT 'rdv', title TEXT NOT NULL, phone TEXT DEFAULT '', place TEXT DEFAULT '', note TEXT DEFAULT '', done INTEGER DEFAULT 0, request_id INTEGER, created_at TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS visits (day TEXT, path TEXT, n INTEGER DEFAULT 0, PRIMARY KEY (day, path))`),
   ]);
   const seeded = await db.prepare(`SELECT v FROM meta WHERE k='seeded'`).first();
   if (!seeded) {
@@ -141,6 +145,47 @@ function safeEq(a, b) { if (a.length !== b.length) return false; let r = 0; for 
 const cookie = (v, maxAge) => `${COOKIE}=${v}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 
 /* ---------- public rendering ---------- */
+/* ---------- cabinet settings (editable in the dashboard) ---------- */
+const DEFAULTS = {
+  phone: '06 63 41 74 73', whatsapp: '06 63 41 74 73', email: 'abdelkrim.elkhalifi@gmail.com',
+  address_ar: '', address_fr: '',
+  hours_week: '08:00 – 19:30', hours_sat: '09:00 – 18:00', hours_sun: '',
+  notice_on: false, notice_ar: '', notice_fr: '',
+};
+let settingsCache = null, settingsAt = 0;
+async function getSettings(env) {
+  if (settingsCache && Date.now() - settingsAt < 60e3) return settingsCache;
+  const v = await env.DB.prepare(`SELECT v FROM meta WHERE k='settings'`).first('v');
+  let saved = {}; try { saved = v ? JSON.parse(v) : {}; } catch {}
+  settingsCache = { ...DEFAULTS, ...saved }; settingsAt = Date.now();
+  return settingsCache;
+}
+const digits = (s) => String(s || '').replace(/\D/g, '');
+const intl = (s) => { let d = digits(s); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '212' + d.slice(1); return d; };
+function applySettings(t, lang, st) {
+  const tel = intl(st.phone) || '212663417473', wa = intl(st.whatsapp) || tel;
+  t = t.replace(/\+212663417473|212663417473|06 63 41 74 73|abdelkrim\.elkhalifi@gmail\.com/g, (m) =>
+    m === '+212663417473' ? '+' + tel : m === '212663417473' ? wa : m === '06 63 41 74 73' ? esc(st.phone) : esc(st.email));
+  const addr = lang === 'fr' ? st.address_fr : st.address_ar;
+  if (addr) t = t.replace(/<span class="ph">(الشارع والرقم|N° et rue)<\/span>/g, esc(addr));
+  const L = lang === 'fr' ? ['Lundi au vendredi', 'Samedi', 'Dimanche', 'Fermé'] : ['الاثنين إلى الجمعة', 'السبت', 'الأحد', 'مغلق'];
+  const h = (v) => (v ? `<span dir="ltr">${esc(v)}</span>` : `<span>${L[3]}</span>`);
+  t = t.replace(/<div class="hours">[\s\S]*?<\/div>/, `<div class="hours"><span>${L[0]}</span>${h(st.hours_week)}<span>${L[1]}</span>${h(st.hours_sat)}<span>${L[2]}</span>${h(st.hours_sun)}</div>`);
+  if (st.hours_week !== DEFAULTS.hours_week) {
+    const wk = st.hours_week ? `<bdi dir="ltr">${esc(st.hours_week)}</bdi>` : L[3];
+    t = t.replace('الاثنين إلى الجمعة، 8:00 إلى 19:30', `الاثنين إلى الجمعة، ${wk}`).replace('Du lundi au vendredi, 8h à 19h30', `Du lundi au vendredi, ${wk}`);
+  }
+  const note = lang === 'fr' ? st.notice_fr : st.notice_ar;
+  if (st.notice_on && note) t = t.replace('<header class="top">', `<div class="notice" role="note">${esc(note)}</div>\n<header class="top">`);
+  return t;
+}
+const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|monitor|curl|wget|python|headless|lighthouse|httpclient|java\//i;
+function track(env, ctx, req, path) {
+  if (!ctx || req.method !== 'GET' || BOT.test(req.headers.get('user-agent') || '')) return;
+  if ((req.headers.get('cookie') || '').includes(`${COOKIE}=`)) return; // don't count the lawyer's own visits
+  ctx.waitUntil(env.DB.prepare(`INSERT INTO visits (day,path,n) VALUES (?,?,1) ON CONFLICT(day,path) DO UPDATE SET n=n+1`).bind(today(), path).run().catch(() => {}));
+}
+
 async function shell(env, req, lang) {
   const res = await env.ASSETS.fetch(new Request(new URL(lang === 'fr' ? '/fr' : '/', req.url)));
   let t = await res.text();
@@ -150,7 +195,7 @@ async function shell(env, req, lang) {
        .replace(/(<a [^>]*?)href="#(?!main")/g, `$1href="${T[lang].home}#`)
        .replace(/href="\.\/"/g, 'href="/"').replace(/href="fr\.html"/g, 'href="/fr.html"')
        .replace(/(src|srcset|href)="(img|styles)/g, '$1="/$2').replace(/, img\//g, ', /img/');
-  return t;
+  return applySettings(t, lang, await getSettings(env));
 }
 function fill(t, { title, desc, canonical, main, extraHead = '' }) {
   return t.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
@@ -172,7 +217,8 @@ async function homePage(env, req, lang) {
   const res = await env.ASSETS.fetch(req);
   if (!res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
   let t = await res.text();
-  const items = await latest(env, lang, 3);
+  const [items, st] = await Promise.all([latest(env, lang, 3), getSettings(env)]);
+  t = applySettings(t, lang, st);
   t = items.length ? t.replace('<!--POSTS-->', items.map((a) => card(a, lang)).join('')) : t.replace(/<!--ARTICLES-->[\s\S]*?<!--\/ARTICLES-->/, '');
   return html(t, 200);
 }
@@ -245,11 +291,117 @@ async function api(req, env, path) {
     await env.DB.prepare(`DELETE FROM login_attempts WHERE ip=? OR ts<?`).bind(ip, since).run();
     return json({ ok: true }, 200, { 'set-cookie': cookie(await makeSession(env), SESSION_DAYS * 86400) });
   }
+  if (path === '/api/contact' && method === 'POST') {
+    const b = (await readBody(req)) || {};
+    if (b.website) return json({ ok: true }); // honeypot: silently ignore bots
+    const str = (v, n) => String(v ?? '').trim().slice(0, n);
+    const name = str(b.name, 100), phone = str(b.phone, 30);
+    if (!name || digits(phone).length < 9) return json({ error: 'invalid' }, 400);
+    const key = 'c:' + ip, since = Date.now() - 3600e3;
+    const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM login_attempts WHERE ip=? AND ts>?`).bind(key, since).first('n');
+    if (n >= 5) return json({ error: 'too_many' }, 429);
+    const pref = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : '';
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO requests (created_at,name,phone,topic,pref_date,msg,lang) VALUES (?,?,?,?,?,?,?)`)
+        .bind(new Date().toISOString(), name, phone, str(b.topic, 80), pref, str(b.msg, 1000), b.lang === 'fr' ? 'fr' : 'ar'),
+      env.DB.prepare(`INSERT INTO login_attempts (ip,ts) VALUES (?,?)`).bind(key, Date.now()),
+    ]);
+    return json({ ok: true });
+  }
   if (path === '/api/logout' && method === 'POST') return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
   if (path === '/api/me') return json({ authed: await isAuthed(req, env), configured: !!(env.ADMIN_USER && (await storedHash(env))) });
 
   if (!(await isAuthed(req, env))) return json({ error: 'unauthorized' }, 401);
   if (method !== 'GET' && req.headers.get('x-admin') !== '1') return json({ error: 'bad_request' }, 400);
+
+  /* overview */
+  if (path === '/api/overview' && method === 'GET') {
+    const t = today(), from30 = dayOffset(-29);
+    const [nr, reqs, agenda, visits, pages, arts] = await env.DB.batch([
+      env.DB.prepare(`SELECT COUNT(*) AS n FROM requests WHERE status='new'`),
+      env.DB.prepare(`SELECT id,created_at,name,phone,topic,pref_date,status FROM requests WHERE status IN ('new','callback') ORDER BY created_at DESC LIMIT 5`),
+      env.DB.prepare(`SELECT * FROM appointments WHERE date>=? AND date<=? AND done=0 ORDER BY date, time LIMIT 20`).bind(t, dayOffset(7)),
+      env.DB.prepare(`SELECT day, SUM(n) AS n FROM visits WHERE day>=? GROUP BY day ORDER BY day`).bind(from30),
+      env.DB.prepare(`SELECT path, SUM(n) AS n FROM visits WHERE day>=? GROUP BY path ORDER BY n DESC LIMIT 6`).bind(from30),
+      env.DB.prepare(`SELECT status, COUNT(*) AS n FROM articles GROUP BY status`),
+    ]);
+    const titles = {};
+    const ids = (pages.results || []).map((r) => (r.path.match(/^\/articles\/(\d+)$/) || [])[1]).filter(Boolean);
+    if (ids.length) (await env.DB.prepare(`SELECT id,title FROM articles WHERE id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results.forEach((a) => { titles['/articles/' + a.id] = a.title; });
+    return json({
+      today: t, from: from30, new_requests: nr.results[0].n, requests: reqs.results, agenda: agenda.results,
+      visits: visits.results, pages: (pages.results || []).map((r) => ({ ...r, title: titles[r.path] || '' })),
+      articles: Object.fromEntries((arts.results || []).map((r) => [r.status, r.n])),
+    });
+  }
+
+  /* appointment requests from the site form */
+  if (path === '/api/requests' && method === 'GET') {
+    await env.DB.prepare(`DELETE FROM requests WHERE created_at < ?`).bind(new Date(Date.now() - 365 * 864e5).toISOString()).run(); // keep 12 months max (loi 09-08)
+    const r = await env.DB.prepare(`SELECT * FROM requests ORDER BY created_at DESC LIMIT 500`).all();
+    return json({ items: r.results || [] });
+  }
+  const rq = path.match(/^\/api\/requests\/(\d+)$/);
+  if (rq) {
+    const id = +rq[1];
+    if (method === 'PUT') {
+      const b = (await readBody(req)) || {};
+      const status = ['new', 'callback', 'booked', 'done'].includes(b.status) ? b.status : 'new';
+      await env.DB.prepare(`UPDATE requests SET status=?, note=? WHERE id=?`).bind(status, String(b.note || '').slice(0, 1000), id).run();
+      return json({ ok: true });
+    }
+    if (method === 'DELETE') { await env.DB.prepare(`DELETE FROM requests WHERE id=?`).bind(id).run(); return json({ ok: true }); }
+  }
+
+  /* agenda */
+  if (path === '/api/appointments' && method === 'GET') {
+    const r = await env.DB.prepare(`SELECT * FROM appointments WHERE date>=? ORDER BY date, time LIMIT 1000`).bind(dayOffset(-90)).all();
+    return json({ items: r.results || [], today: today() });
+  }
+  const cleanAppt = (b) => ({
+    date: /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : '',
+    time: /^\d{2}:\d{2}$/.test(b.time || '') ? b.time : '',
+    kind: ['rdv', 'audience', 'expertise', 'autre'].includes(b.kind) ? b.kind : 'rdv',
+    title: String(b.title || '').trim().slice(0, 150), phone: String(b.phone || '').trim().slice(0, 30),
+    place: String(b.place || '').trim().slice(0, 150), note: String(b.note || '').trim().slice(0, 1000),
+    done: b.done ? 1 : 0, request_id: Number.isInteger(b.request_id) ? b.request_id : null,
+  });
+  if (path === '/api/appointments' && method === 'POST') {
+    const a = cleanAppt((await readBody(req)) || {});
+    if (!a.date || !a.title) return json({ error: 'invalid' }, 400);
+    const r = await env.DB.prepare(`INSERT INTO appointments (date,time,kind,title,phone,place,note,done,request_id,created_at) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id`)
+      .bind(a.date, a.time, a.kind, a.title, a.phone, a.place, a.note, a.done, a.request_id, new Date().toISOString()).first();
+    if (a.request_id) await env.DB.prepare(`UPDATE requests SET status='booked' WHERE id=?`).bind(a.request_id).run();
+    return json({ id: r.id });
+  }
+  const ap = path.match(/^\/api\/appointments\/(\d+)$/);
+  if (ap) {
+    const id = +ap[1];
+    if (method === 'PUT') {
+      const a = cleanAppt((await readBody(req)) || {});
+      if (!a.date || !a.title) return json({ error: 'invalid' }, 400);
+      await env.DB.prepare(`UPDATE appointments SET date=?,time=?,kind=?,title=?,phone=?,place=?,note=?,done=? WHERE id=?`)
+        .bind(a.date, a.time, a.kind, a.title, a.phone, a.place, a.note, a.done, id).run();
+      return json({ ok: true });
+    }
+    if (method === 'DELETE') { await env.DB.prepare(`DELETE FROM appointments WHERE id=?`).bind(id).run(); return json({ ok: true }); }
+  }
+
+  /* cabinet settings */
+  if (path === '/api/settings' && method === 'GET') return json(await getSettings(env));
+  if (path === '/api/settings' && method === 'PUT') {
+    const b = (await readBody(req)) || {};
+    const out = {};
+    for (const k of Object.keys(DEFAULTS)) {
+      if (k === 'notice_on') out[k] = !!b[k];
+      else out[k] = String(b[k] ?? DEFAULTS[k]).trim().slice(0, k.startsWith('notice') ? 300 : 120);
+    }
+    if (digits(out.phone).length < 9) return json({ error: 'bad_phone' }, 400);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email)) return json({ error: 'bad_email' }, 400);
+    await env.DB.prepare(`INSERT INTO meta (k,v) VALUES ('settings',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(JSON.stringify(out)).run();
+    settingsCache = { ...DEFAULTS, ...out }; settingsAt = Date.now();
+    return json(settingsCache);
+  }
 
   if (path === '/api/password' && method === 'POST') {
     const b = (await readBody(req)) || {};
@@ -297,7 +449,7 @@ async function api(req, env, path) {
 
 /* ---------- router ---------- */
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
     // static files (css, images, admin app) never touch the database
@@ -312,12 +464,13 @@ export default {
       await init(env.DB);
       if (p.startsWith('/api/')) return await api(req, env, p);
       if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
-      if (p === '/' || p === '/index.html') return await homePage(env, req, 'ar');
-      if (p === '/fr.html' || p === '/fr') return await homePage(env, req, 'fr');
-      if (p === '/articles' || p === '/articles/') return await listPage(env, req, 'ar');
-      if (p === '/articles/fr' || p === '/articles/fr/') return await listPage(env, req, 'fr');
+      const page = (key, r) => { if (r.status === 200) track(env, ctx, req, key); return r; };
+      if (p === '/' || p === '/index.html') return page('/', await homePage(env, req, 'ar'));
+      if (p === '/fr.html' || p === '/fr') return page('/fr', await homePage(env, req, 'fr'));
+      if (p === '/articles' || p === '/articles/') return page('/articles', await listPage(env, req, 'ar'));
+      if (p === '/articles/fr' || p === '/articles/fr/') return page('/articles/fr', await listPage(env, req, 'fr'));
       const m = p.match(/^\/articles\/(\d+)\/?$/);
-      if (m) return await articlePage(env, req, +m[1]);
+      if (m) return page('/articles/' + m[1], await articlePage(env, req, +m[1]));
       if (p === '/article.html') return Response.redirect(`${url.origin}/articles/1`, 301);
       if (p === '/sitemap.xml') return await sitemap(env);
       if (p === '/admin') return Response.redirect(`${url.origin}/admin/`, 301);

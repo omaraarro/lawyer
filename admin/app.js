@@ -9,7 +9,7 @@
   /* ---------- helpers ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmtDate(d) { if (!d) return ''; var p = d.slice(0, 10).split('-'); return +p[2] + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0]; }
-  function todayStr() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  function todayStr() { return new Date(Date.now() + 3600e3).toISOString().slice(0, 10); } // Casablanca time (UTC+1), same as the server
   function api(path, opts) {
     opts = opts || {};
     var h = { 'x-admin': '1' };
@@ -110,11 +110,18 @@
   window.addEventListener('beforeunload', function (e) { if (ed.dirty) { e.preventDefault(); e.returnValue = ''; } });
   function route() {
     lastHash = location.hash;
-    var h = location.hash, m;
+    var h = location.hash, m, tab;
     $$('.view').forEach(function (v) { v.hidden = true; });
-    if (h === '#/new') openEditor(null);
-    else if ((m = h.match(/^#\/edit\/(\d+)$/))) openEditor(+m[1]);
-    else { $('#view-list').hidden = false; loadList(); }
+    closeAppt();
+    if (h === '#/new') { openEditor(null); tab = 'articles'; }
+    else if ((m = h.match(/^#\/edit\/(\d+)$/))) { openEditor(+m[1]); tab = 'articles'; }
+    else if (h === '#/articles') { $('#view-list').hidden = false; loadList(); tab = 'articles'; }
+    else if (h === '#/demandes') { $('#view-demandes').hidden = false; loadRequests(); tab = 'demandes'; }
+    else if (h === '#/agenda' || h === '#/agenda/new') { $('#view-agenda').hidden = false; loadAgenda(h === '#/agenda/new'); tab = 'agenda'; }
+    else if (h === '#/cabinet') { $('#view-cabinet').hidden = false; loadSettings(); tab = 'cabinet'; }
+    else { $('#view-home').hidden = false; loadHome(); tab = 'home'; }
+    $$('#tabs a').forEach(function (a) { a.classList.toggle('on', a.dataset.r === tab); });
+    document.body.classList.toggle('editing', !$('#view-edit').hidden);
     window.scrollTo(0, 0);
   }
 
@@ -227,7 +234,7 @@
     if (!id) { fill({}); title.focus(); return; }
     setSaveState('Chargement…');
     api('/api/articles/' + id).then(function (a) { fill(a); })
-      .catch(function (e) { if (e.message !== 'session') { toast('Article introuvable', 'err'); location.hash = '#/'; } });
+      .catch(function (e) { if (e.message !== 'session') { toast('Article introuvable', 'err'); location.hash = '#/articles'; } });
   }
   [title, $('#category'), $('#excerpt'), $('#date')].forEach(function (el) { el.addEventListener('input', function () { markDirty(); updateCounts(); if (el.id === 'date') setStatus(ed.status); }); });
   body.addEventListener('input', function () { markDirty(); updateCounts(); });
@@ -312,8 +319,217 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && !$('#view-edit').hidden) { e.preventDefault(); save(ed.status); }
   });
   $('#del').addEventListener('click', function () {
-    askDelete(ed.id, title.value || 'Sans titre').then(function (ok) { if (ok) { ed.dirty = false; location.hash = '#/'; } });
+    askDelete(ed.id, title.value || 'Sans titre').then(function (ok) { if (ok) { ed.dirty = false; location.hash = '#/articles'; } });
   });
+
+  /* ---------- shared ---------- */
+  var DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  var KIND = { rdv: 'Rendez-vous', audience: 'Audience', expertise: 'Expertise', autre: 'Autre' };
+  function dayLabel(d, t) {
+    var dt = new Date(d + 'T12:00:00'), tm = new Date((t || todayStr()) + 'T12:00:00');
+    var diff = Math.round((dt - tm) / 864e5);
+    var base = DAYS[dt.getDay()] + ' ' + fmtDate(d);
+    return diff === 0 ? 'Aujourd’hui · ' + base : diff === 1 ? 'Demain · ' + base : diff === -1 ? 'Hier · ' + base : base.charAt(0).toUpperCase() + base.slice(1);
+  }
+  function telHref(p) { var d = String(p || '').replace(/\D/g, ''); if (d.indexOf('00') === 0) d = d.slice(2); if (d.charAt(0) === '0') d = '212' + d.slice(1); return d; }
+  function since(iso) {
+    var m = Math.round((Date.now() - new Date(iso)) / 60000);
+    if (m < 1) return 'à l’instant'; if (m < 60) return 'il y a ' + m + ' min';
+    var h = Math.round(m / 60); if (h < 24) return 'il y a ' + h + ' h';
+    var d = Math.round(h / 24); return d === 1 ? 'hier' : 'il y a ' + d + ' jours';
+  }
+  function setBadge(n) { var b = $('#badge'); b.hidden = !n; b.textContent = n > 99 ? '99+' : n; }
+  function contactBtns(name, phone, lang) {
+    if (!phone) return '';
+    var d = telHref(phone);
+    var msg = lang === 'fr' ? 'Bonjour ' + name + ', ici le cabinet de Maître Elkhalifi Abdelkrim, suite à votre demande de rendez-vous.'
+      : 'السلام عليكم ' + name + '، معكم مكتب الأستاذ الخليفي عبد الكريم بخصوص طلب الموعد.';
+    return '<a class="btn sm" href="tel:+' + d + '"><svg><use href="#i-phone"/></svg>Appeler</a>' +
+      '<a class="btn sm wa" href="https://wa.me/' + d + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>WhatsApp</a>';
+  }
+  function apptRow(a, t) {
+    return '<button type="button" class="ag-row' + (a.done ? ' done' : '') + '" data-id="' + a.id + '">' +
+      '<span class="ag-time">' + (a.time || '—') + '</span>' +
+      '<span class="ag-main"><b dir="auto">' + esc(a.title) + '</b><small class="muted">' + KIND[a.kind] + (a.place ? ' · <span dir="auto">' + esc(a.place) + '</span>' : '') + '</small></span>' +
+      '<span class="kind k-' + a.kind + '">' + KIND[a.kind] + '</span></button>';
+  }
+
+  /* ---------- overview ---------- */
+  function loadHome() {
+    var now = new Date(), hr = now.getHours();
+    $('#hello').textContent = (hr < 18 ? 'Bonjour' : 'Bonsoir') + ' Maître';
+    $('#today-l').textContent = dayLabel(todayStr()).replace('Aujourd’hui · ', '').replace(/^./, function (c) { return c.toUpperCase(); });
+    api('/api/overview').then(function (o) {
+      setBadge(o.new_requests);
+      $('#o-req').textContent = o.new_requests;
+      $('#o-today').textContent = o.agenda.filter(function (a) { return a.date === o.today; }).length;
+      $('#o-arts').textContent = o.articles.published || 0;
+      var total = o.visits.reduce(function (s, v) { return s + v.n; }, 0);
+      $('#o-visits').textContent = total;
+      // agenda
+      var byDay = {}, html = '';
+      o.agenda.forEach(function (a) { (byDay[a.date] = byDay[a.date] || []).push(a); });
+      Object.keys(byDay).forEach(function (d) { html += '<div class="ag-day"><h4>' + dayLabel(d, o.today) + '</h4>' + byDay[d].map(function (a) { return apptRow(a, o.today); }).join('') + '</div>'; });
+      $('#o-agenda').innerHTML = html || '<p class="empty-s">Rien de prévu cette semaine. <a href="#/agenda/new">Ajouter un rendez-vous</a></p>';
+      // requests
+      $('#o-reqs').innerHTML = o.requests.length ? o.requests.map(function (r) {
+        return '<a class="mini-rq" href="#/demandes"><span class="dot ' + r.status + '"></span><span><b dir="auto">' + esc(r.name) + '</b><small class="muted" dir="auto">' + esc(r.topic || '') + ' · ' + since(r.created_at) + '</small></span></a>';
+      }).join('') : '<p class="empty-s">Aucune demande en attente. Les demandes du formulaire du site arrivent ici.</p>';
+      // chart: 30 days
+      var map = {}; o.visits.forEach(function (v) { map[v.day] = v.n; });
+      var days = [], d0 = new Date(o.from + 'T12:00:00');
+      for (var i = 0; i < 30; i++) { var d = new Date(d0.getTime() + i * 864e5); var k = d.toISOString().slice(0, 10); days.push({ k: k, n: map[k] || 0 }); }
+      var max = Math.max.apply(null, days.map(function (x) { return x.n; }).concat([1]));
+      $('#o-chart').innerHTML = days.map(function (x, i) {
+        return '<span class="bar' + (x.k === o.today ? ' now' : '') + '" style="height:' + Math.max(2, Math.round(x.n / max * 100)) + '%" title="' + fmtDate(x.k) + ' : ' + x.n + ' visite' + (x.n > 1 ? 's' : '') + '"><i>' + (x.n || '') + '</i></span>';
+      }).join('') + '<span class="axis"><span>' + fmtDate(days[0].k) + '</span><span>Aujourd’hui</span></span>';
+      var names = { '/': 'Accueil (arabe)', '/fr': 'Accueil (français)', '/articles': 'Articles (arabe)', '/articles/fr': 'Articles (français)' };
+      $('#o-pages').innerHTML = o.pages.length ? '<h4>Pages les plus vues</h4>' + o.pages.map(function (pg) {
+        return '<div class="pg"><span dir="auto">' + esc(pg.title || names[pg.path] || pg.path) + '</span><b>' + pg.n + '</b></div>';
+      }).join('') : '<p class="empty-s">Les statistiques commencent à partir d’aujourd’hui.</p>';
+    }).catch(function () {});
+  }
+  $('#o-agenda').addEventListener('click', function (e) { var b = e.target.closest('.ag-row'); if (b) location.hash = '#/agenda'; });
+
+  /* ---------- requests ---------- */
+  var rq = { items: [], f: 'open' };
+  var RS = { new: 'Nouvelle', callback: 'À rappeler', booked: 'RDV fixé', done: 'Traitée' };
+  function loadRequests() {
+    $('#rq-list').innerHTML = '<div class="card empty"><span class="spinner"></span></div>';
+    api('/api/requests').then(function (j) { rq.items = j.items; renderRequests(); }).catch(function () {});
+  }
+  function renderRequests() {
+    setBadge(rq.items.filter(function (r) { return r.status === 'new'; }).length);
+    var list = rq.items.filter(function (r) {
+      return rq.f === 'all' || (rq.f === 'open' ? (r.status === 'new' || r.status === 'callback') : r.status === rq.f);
+    });
+    if (!list.length) {
+      $('#rq-list').innerHTML = '<div class="card empty"><svg class="empty-ic"><use href="#i-inbox"/></svg><b>' + (rq.f === 'open' ? 'Tout est traité' : 'Aucune demande ici') + '</b><p class="muted">Quand un visiteur remplit le formulaire « Prendre rendez-vous » du site, sa demande apparaît ici.</p></div>';
+      return;
+    }
+    $('#rq-list').innerHTML = list.map(function (r) {
+      return '<article class="card rq ' + r.status + '" data-id="' + r.id + '">' +
+        '<div class="rq-head"><div><b dir="auto">' + esc(r.name) + '</b><span class="muted small"> · ' + since(r.created_at) + ' · ' + (r.lang === 'fr' ? 'Français' : 'Arabe') + '</span></div>' +
+        '<select class="rq-status" aria-label="Statut">' + Object.keys(RS).map(function (k) { return '<option value="' + k + '"' + (k === r.status ? ' selected' : '') + '>' + RS[k] + '</option>'; }).join('') + '</select></div>' +
+        '<dl class="rq-meta"><div><dt>Téléphone</dt><dd dir="ltr">' + esc(r.phone) + '</dd></div><div><dt>Affaire</dt><dd dir="auto">' + esc(r.topic || '—') + '</dd></div>' +
+        '<div><dt>Date souhaitée</dt><dd>' + (r.pref_date ? fmtDate(r.pref_date) : '—') + '</dd></div></dl>' +
+        (r.msg ? '<p class="rq-msg" dir="auto">' + esc(r.msg) + '</p>' : '') +
+        '<label class="rq-note"><span class="lbl">Note interne</span><textarea rows="1" dir="auto" placeholder="Ex. : rappeler lundi matin" maxlength="1000">' + esc(r.note || '') + '</textarea></label>' +
+        '<div class="rq-actions">' + contactBtns(r.name, r.phone, r.lang) +
+        '<button class="btn sm primary rq-book"><svg><use href="#i-cal"/></svg>Fixer le RDV</button><span style="flex:1"></span>' +
+        '<button class="icon-btn del rq-del" title="Supprimer" aria-label="Supprimer"><svg><use href="#i-trash"/></svg></button></div></article>';
+    }).join('');
+  }
+  seg('#rq-filter', 'rqf', function (v) { rq.f = v; renderRequests(); });
+  function rqById(el) { var c = el.closest('.rq'); return c && rq.items.filter(function (r) { return r.id === +c.dataset.id; })[0]; }
+  function saveRq(r) { return api('/api/requests/' + r.id, { method: 'PUT', body: { status: r.status, note: r.note } }); }
+  $('#rq-list').addEventListener('change', function (e) {
+    var r = rqById(e.target); if (!r) return;
+    if (e.target.classList.contains('rq-status')) { r.status = e.target.value; saveRq(r).then(function () { toast('Statut : ' + RS[r.status], 'ok'); renderRequests(); }); }
+    else if (e.target.tagName === 'TEXTAREA') { r.note = e.target.value; saveRq(r).then(function () { toast('Note enregistrée', 'ok'); }); }
+  });
+  $('#rq-list').addEventListener('click', function (e) {
+    var r = rqById(e.target); if (!r) return;
+    if (e.target.closest('.rq-del')) {
+      modal({ title: 'Supprimer cette demande ?', text: 'La demande de ' + r.name + ' sera supprimée définitivement.', ok: 'Supprimer', danger: true }).then(function (ok) {
+        if (!ok) return;
+        api('/api/requests/' + r.id, { method: 'DELETE' }).then(function () { rq.items = rq.items.filter(function (x) { return x !== r; }); renderRequests(); toast('Demande supprimée'); });
+      });
+    } else if (e.target.closest('.rq-book')) {
+      openAppt({ kind: 'rdv', title: r.name, phone: r.phone, date: r.pref_date || todayStr(), place: 'Cabinet', note: r.topic || '', request_id: r.id }, function () { r.status = 'booked'; renderRequests(); });
+    }
+  });
+
+  /* ---------- agenda ---------- */
+  var ag = { items: [], f: 'up', today: '' };
+  function loadAgenda(openNew) {
+    $('#ag-list').innerHTML = '<div class="card empty"><span class="spinner"></span></div>';
+    api('/api/appointments').then(function (j) { ag.items = j.items; ag.today = j.today; renderAgenda(); if (openNew) openAppt({}); }).catch(function () {});
+  }
+  function renderAgenda() {
+    var t = ag.today || todayStr();
+    var list = ag.items.filter(function (a) { return ag.f === 'up' ? a.date >= t : a.date < t; });
+    if (ag.f === 'past') list.reverse();
+    if (!list.length) {
+      $('#ag-list').innerHTML = '<div class="card empty"><svg class="empty-ic"><use href="#i-cal"/></svg><b>' + (ag.f === 'up' ? 'Rien de prévu' : 'Aucun événement passé') + '</b><p class="muted">Ajoutez vos rendez-vous clients et vos audiences pour les retrouver ici et sur l’accueil.</p></div>';
+      return;
+    }
+    var byDay = {}, order = [];
+    list.forEach(function (a) { if (!byDay[a.date]) { byDay[a.date] = []; order.push(a.date); } byDay[a.date].push(a); });
+    $('#ag-list').innerHTML = order.map(function (d) {
+      return '<div class="card ag-day' + (d === t ? ' is-today' : '') + '"><h4>' + dayLabel(d, t) + '</h4>' + byDay[d].map(function (a) { return apptRow(a, t); }).join('') + '</div>';
+    }).join('');
+  }
+  seg('#ag-filter', 'agf', function (v) { ag.f = v; renderAgenda(); });
+  $('#ag-add').addEventListener('click', function () { openAppt({}); });
+  $('#ag-list').addEventListener('click', function (e) {
+    var b = e.target.closest('.ag-row'); if (!b) return;
+    var a = ag.items.filter(function (x) { return x.id === +b.dataset.id; })[0]; if (a) openAppt(a);
+  });
+
+  var apState = null;
+  function setKind(k) {
+    $$('#ap-kind button').forEach(function (x) { x.classList.toggle('on', x.dataset.v === k); });
+    $('#ap-title-l').textContent = k === 'audience' ? 'Affaire / client' : k === 'rdv' ? 'Client' : 'Titre';
+    $('#ap-place-l').textContent = k === 'audience' ? 'Tribunal / salle' : 'Lieu';
+    apState.kind = k;
+  }
+  function openAppt(a, after) {
+    apState = { id: a.id || null, kind: a.kind || 'rdv', request_id: a.request_id || null, done: a.done || 0, after: after };
+    var f = $('#ap-form');
+    f.title.value = a.title || ''; f.date.value = a.date || todayStr(); f.time.value = a.time || '';
+    f.phone.value = a.phone || ''; f.place.value = a.place || ''; f.note.value = a.note || '';
+    setKind(apState.kind);
+    $('#ap-title').textContent = a.id ? 'Modifier' : 'Ajouter à l’agenda';
+    $('#ap-del').hidden = !a.id; $('#ap-err').textContent = '';
+    $('#ap-modal').hidden = false; setTimeout(function () { f.title.focus(); }, 30);
+  }
+  function closeAppt() { $('#ap-modal').hidden = true; if (location.hash === '#/agenda/new') history.replaceState(null, '', '#/agenda'); }
+  $('#ap-kind').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setKind(b.dataset.v); });
+  $('#ap-cancel').addEventListener('click', closeAppt);
+  $('#ap-modal').addEventListener('click', function (e) { if (e.target === this) closeAppt(); });
+  $('#ap-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = this, btn = f.querySelector('[type=submit]');
+    var body = { title: f.title.value.trim(), date: f.date.value, time: f.time.value, kind: apState.kind, phone: f.phone.value, place: f.place.value, note: f.note.value, done: apState.done, request_id: apState.request_id };
+    if (!body.title || !body.date) { $('#ap-err').textContent = 'Indiquez au moins un nom et une date.'; return; }
+    btn.disabled = true;
+    api(apState.id ? '/api/appointments/' + apState.id : '/api/appointments', { method: apState.id ? 'PUT' : 'POST', body: body })
+      .then(function () {
+        var after = apState.after; closeAppt(); toast('Agenda mis à jour ✓', 'ok');
+        if (after) after();
+        if (!$('#view-agenda').hidden) loadAgenda(); else if (!$('#view-home').hidden) loadHome();
+      })
+      .catch(function () { $('#ap-err').textContent = 'L’enregistrement a échoué.'; })
+      .then(function () { btn.disabled = false; });
+  });
+  $('#ap-del').addEventListener('click', function () {
+    var id = apState.id; closeAppt();
+    modal({ title: 'Supprimer de l’agenda ?', ok: 'Supprimer', danger: true }).then(function (ok) {
+      if (ok) api('/api/appointments/' + id, { method: 'DELETE' }).then(function () { toast('Supprimé'); loadAgenda(); });
+    });
+  });
+
+  /* ---------- cabinet settings ---------- */
+  var stForm = $('#st-form'), stDirty = false;
+  function loadSettings() {
+    api('/api/settings').then(function (st) {
+      Object.keys(st).forEach(function (k) { var el = stForm.elements[k]; if (!el) return; if (el.type === 'checkbox') el.checked = !!st[k]; else el.value = st[k]; });
+      stDirty = false;
+    }).catch(function () {});
+  }
+  stForm.addEventListener('input', function () { stDirty = true; });
+  stForm.addEventListener('submit', function (e) { e.preventDefault(); saveSettings(); });
+  function saveSettings() {
+    var body = {}, btn = $('#st-save');
+    $$('input,textarea', stForm).forEach(function (el) { body[el.name] = el.type === 'checkbox' ? el.checked : el.value; });
+    btn.disabled = true;
+    api('/api/settings', { method: 'PUT', body: body })
+      .then(function () { stDirty = false; toast('Informations enregistrées ✓ Visibles sur le site dans moins d’une minute.', 'ok'); })
+      .catch(function (x) { toast(x.message === 'bad_phone' ? 'Numéro de téléphone invalide' : x.message === 'bad_email' ? 'Adresse e-mail invalide' : 'L’enregistrement a échoué', 'err'); })
+      .then(function () { btn.disabled = false; });
+  }
+  $('#st-save').addEventListener('click', saveSettings);
 
   /* ---------- start ---------- */
   fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.json(); })

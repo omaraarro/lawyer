@@ -23,3 +23,9 @@ Any static host works: Netlify, Cloudflare Pages, Vercel or GitHub Pages (free, 
 - Adresse : https://elkhalifiabdelkrim.com/admin/
 - Identifiant : `karimadmin`. Le mot de passe est stocké uniquement sous forme de hachage PBKDF2 (`ADMIN_HASH`) et peut être changé depuis le tableau de bord (bouton « Mot de passe »).
 - Les articles sont stockés dans la base D1 `lawyer-db` ; le Worker (`src/worker.js`) affiche `/articles`, `/articles/fr`, `/articles/<id>`, le sitemap et les 3 derniers articles sur l'accueil.
+
+### Autres sections du tableau de bord
+- **Accueil** : agenda des 7 prochains jours, demandes à traiter, visites des 30 derniers jours (sans robots ni visites de l'administrateur).
+- **Demandes** : demandes envoyées par le formulaire du site (`POST /api/contact`, anti-spam + 5/heure/IP), statut, note interne, boutons Appeler/WhatsApp, « Fixer le RDV ». Conservées 12 mois maximum.
+- **Agenda** : rendez-vous, audiences, expertises.
+- **Cabinet** : téléphone, WhatsApp, e-mail, adresse, horaires et annonce en haut du site (appliqués par le Worker, cache 60 s).

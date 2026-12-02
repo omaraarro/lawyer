@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/admin/admin.css?v=2">
+<link rel="stylesheet" href="/admin/admin.css?v=3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -21,6 +21,12 @@
  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></g></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-inbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></g></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></g></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke-linecap="round"/></g></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.5l3 .5 1.3 3.6-2 1.6a12 12 0 006 6l1.6-2 3.6 1.3.5 3a2 2 0 01-2 2.1A17 17 0 014.5 5.5a2 2 0 012.1-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.3-.4.8-1.3a.5.5 0 000-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.8 11.9 11.9 0 004.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 001.8-1.3 2.3 2.3 0 00.2-1.3c-.1-.1-.3-.2-.5-.3z"/></symbol>
  <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></g></symbol>
  <symbol id="i-site" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></g></symbol>
@@ -46,12 +52,84 @@
 <div id="app" hidden>
  <header class="topbar">
   <a class="brand" href="#/"><img src="/img/avatar-96.webp" alt="" width="36" height="36"><span><b>Tableau de bord</b><small>Maître Elkhalifi Abdelkrim</small></span></a>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+   <a href="#/" data-r="home"><svg><use href="#i-home"/></svg><span>Accueil</span></a>
+   <a href="#/demandes" data-r="demandes"><svg><use href="#i-inbox"/></svg><span>Demandes</span><b class="badge" id="badge" hidden></b></a>
+   <a href="#/agenda" data-r="agenda"><svg><use href="#i-cal"/></svg><span>Agenda</span></a>
+   <a href="#/articles" data-r="articles"><svg><use href="#i-doc"/></svg><span>Articles</span></a>
+   <a href="#/cabinet" data-r="cabinet"><svg><use href="#i-gear"/></svg><span>Cabinet</span></a>
+  </nav>
   <nav class="top-actions">
-   <a class="btn ghost" href="/" target="_blank" rel="noopener"><svg><use href="#i-site"/></svg><span>Voir le site</span></a>
-   <button class="btn ghost" id="chpw"><svg><use href="#i-key"/></svg><span>Mot de passe</span></button>
-   <button class="btn ghost" id="logout"><svg><use href="#i-out"/></svg><span>Déconnexion</span></button>
+   <a class="btn ghost" href="/" target="_blank" rel="noopener" title="Voir le site"><svg><use href="#i-site"/></svg><span>Voir le site</span></a>
+   <button class="btn ghost" id="chpw" title="Changer le mot de passe"><svg><use href="#i-key"/></svg><span>Mot de passe</span></button>
+   <button class="btn ghost" id="logout" title="Déconnexion"><svg><use href="#i-out"/></svg><span>Déconnexion</span></button>
   </nav>
  </header>
+
+ <!-- Overview -->
+ <section id="view-home" class="view" hidden>
+  <div class="page-head"><div><h1 id="hello">Bonjour Maître</h1><p class="muted" id="today-l"></p></div>
+   <div class="head-actions"><a class="btn" href="#/agenda/new"><svg><use href="#i-cal"/></svg>Ajouter à l'agenda</a><a class="btn primary" href="#/new"><svg><use href="#i-plus"/></svg>Nouvel article</a></div></div>
+  <div class="stats">
+   <a class="stat" href="#/demandes"><span class="stat-ic draft"><svg><use href="#i-inbox"/></svg></span><div><b id="o-req">–</b><span>Nouvelles demandes</span></div></a>
+   <a class="stat" href="#/agenda"><span class="stat-ic ar"><svg><use href="#i-cal"/></svg></span><div><b id="o-today">–</b><span>Aujourd'hui à l'agenda</span></div></a>
+   <div class="stat"><span class="stat-ic pub"><svg><use href="#i-eye"/></svg></span><div><b id="o-visits">–</b><span>Visites (30 jours)</span></div></div>
+   <a class="stat" href="#/articles"><span class="stat-ic fr"><svg><use href="#i-doc"/></svg></span><div><b id="o-arts">–</b><span>Articles publiés</span></div></a>
+  </div>
+  <div class="grid-2">
+   <div class="card pad"><div class="card-head"><h3>Les 7 prochains jours</h3><a href="#/agenda" class="small">Tout l'agenda →</a></div><div id="o-agenda"></div></div>
+   <div class="card pad"><div class="card-head"><h3>Demandes à traiter</h3><a href="#/demandes" class="small">Toutes les demandes →</a></div><div id="o-reqs"></div></div>
+  </div>
+  <div class="card pad" style="margin-top:18px"><div class="card-head"><h3>Visites du site</h3><span class="muted small">30 derniers jours · sans les robots ni vos propres visites</span></div>
+   <div class="chart" id="o-chart"></div><div id="o-pages" class="pages"></div></div>
+ </section>
+
+ <!-- Requests -->
+ <section id="view-demandes" class="view" hidden>
+  <div class="page-head"><div><h1>Demandes de rendez-vous</h1><p class="muted">Les demandes envoyées par le formulaire du site. Conservées 12 mois au maximum.</p></div></div>
+  <div class="toolbar-row">
+   <div class="seg" id="rq-filter"><button data-v="open" class="on">À traiter</button><button data-v="booked">RDV fixé</button><button data-v="done">Traitées</button><button data-v="all">Toutes</button></div>
+  </div>
+  <div id="rq-list" class="rq-list"></div>
+ </section>
+
+ <!-- Agenda -->
+ <section id="view-agenda" class="view" hidden>
+  <div class="page-head"><div><h1>Agenda</h1><p class="muted">Rendez-vous clients, audiences et expertises.</p></div>
+   <button class="btn primary" id="ag-add"><svg><use href="#i-plus"/></svg>Ajouter</button></div>
+  <div class="toolbar-row"><div class="seg" id="ag-filter"><button data-v="up" class="on">À venir</button><button data-v="past">Passés</button></div></div>
+  <div id="ag-list"></div>
+ </section>
+
+ <!-- Cabinet settings -->
+ <section id="view-cabinet" class="view" hidden>
+  <div class="page-head"><div><h1>Informations du cabinet</h1><p class="muted">Ces informations s'affichent sur le site, en arabe et en français. Les changements apparaissent en moins d'une minute.</p></div>
+   <button class="btn accent" id="st-save"><svg><use href="#i-check"/></svg>Enregistrer</button></div>
+  <form id="st-form" class="settings" autocomplete="off">
+   <div class="card pad"><h3>Contact</h3>
+    <div class="two"><label class="field"><span class="lbl">Téléphone</span><input name="phone" inputmode="tel" dir="ltr" required></label>
+    <label class="field"><span class="lbl">WhatsApp</span><input name="whatsapp" inputmode="tel" dir="ltr"></label></div>
+    <label class="field"><span class="lbl">E-mail</span><input name="email" type="email" dir="ltr" required></label>
+   </div>
+   <div class="card pad"><h3>Adresse du cabinet</h3>
+    <div class="two"><label class="field"><span class="lbl">En arabe</span><input name="address_ar" dir="rtl" placeholder="مثال: 12 شارع ...، الطابق 2"></label>
+    <label class="field"><span class="lbl">En français</span><input name="address_fr" placeholder="Ex. : 12 bd ..., 2e étage"></label></div>
+    <p class="muted small">La ville et le code postal (Casablanca 20600) restent affichés après l'adresse.</p>
+   </div>
+   <div class="card pad"><h3>Horaires</h3>
+    <div class="three"><label class="field"><span class="lbl">Lundi au vendredi</span><input name="hours_week" dir="ltr" placeholder="08:00 – 19:30"></label>
+    <label class="field"><span class="lbl">Samedi</span><input name="hours_sat" dir="ltr" placeholder="09:00 – 18:00"></label>
+    <label class="field"><span class="lbl">Dimanche</span><input name="hours_sun" dir="ltr" placeholder="Vide = fermé"></label></div>
+    <p class="muted small">Laissez un jour vide pour afficher « Fermé ».</p>
+   </div>
+   <div class="card pad"><h3>Annonce en haut du site</h3>
+    <label class="switch"><input type="checkbox" name="notice_on"><span></span>Afficher l'annonce</label>
+    <p class="muted small">Exemple : fermeture pendant les vacances, nouvelle adresse…</p>
+    <div class="two"><label class="field"><span class="lbl">Texte en arabe</span><textarea name="notice_ar" dir="rtl" rows="2" maxlength="300"></textarea></label>
+    <label class="field"><span class="lbl">Texte en français</span><textarea name="notice_fr" rows="2" maxlength="300"></textarea></label></div>
+   </div>
+  </form>
+ </section>
 
  <!-- List view -->
  <section id="view-list" class="view" hidden>
@@ -78,7 +156,7 @@
  <!-- Editor view -->
  <section id="view-edit" class="view" hidden>
   <div class="page-head">
-   <div class="crumbs"><a href="#/" class="btn ghost sm"><svg><use href="#i-back"/></svg>Articles</a><span id="save-state" class="save-state"></span></div>
+   <div class="crumbs"><a href="#/articles" class="btn ghost sm"><svg><use href="#i-back"/></svg>Articles</a><span id="save-state" class="save-state"></span></div>
    <div class="head-actions">
     <a class="btn ghost" id="preview" target="_blank" rel="noopener" hidden><svg><use href="#i-eye"/></svg>Aperçu</a>
     <button class="btn" id="save-draft">Enregistrer le brouillon</button>
@@ -142,8 +220,18 @@
  <p class="form-error" id="pw-err" role="alert"></p>
  <div class="modal-actions"><button type="button" class="btn" id="pw-cancel">Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div>
 </form></div>
+<div class="modal" id="ap-modal" hidden><form class="modal-card wide" id="ap-form" role="dialog" aria-modal="true" aria-labelledby="ap-title">
+ <h3 id="ap-title">Ajouter à l'agenda</h3>
+ <div class="seg full" id="ap-kind"><button type="button" data-v="rdv" class="on">Rendez-vous</button><button type="button" data-v="audience">Audience</button><button type="button" data-v="expertise">Expertise</button><button type="button" data-v="autre">Autre</button></div>
+ <label class="field"><span class="lbl" id="ap-title-l">Client</span><input name="title" required maxlength="150" dir="auto"></label>
+ <div class="two"><label class="field"><span class="lbl">Date</span><input name="date" type="date" required></label><label class="field"><span class="lbl">Heure</span><input name="time" type="time"></label></div>
+ <div class="two"><label class="field"><span class="lbl">Téléphone</span><input name="phone" inputmode="tel" dir="ltr" maxlength="30"></label><label class="field"><span class="lbl" id="ap-place-l">Lieu</span><input name="place" maxlength="150" dir="auto" placeholder="Cabinet"></label></div>
+ <label class="field"><span class="lbl">Note</span><textarea name="note" rows="2" maxlength="1000" dir="auto" placeholder="N° de dossier, salle, pièces à apporter…"></textarea></label>
+ <p class="form-error" id="ap-err" role="alert"></p>
+ <div class="modal-actions"><button type="button" class="btn danger" id="ap-del" hidden>Supprimer</button><span style="flex:1"></span><button type="button" class="btn" id="ap-cancel">Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div>
+</form></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/admin/app.js?v=2"></script>
+<script src="/admin/app.js?v=3"></script>
 </body>
 </html>

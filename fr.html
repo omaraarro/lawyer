@@ -24,7 +24,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Attorney","name":"Maître Elkhalifi Abdelkrim","url":"https://elkhalifiabdelkrim.com/fr.html","telephone":"+212663417473","email":"abdelkrim.elkhalifi@gmail.com","address":{"@type":"PostalAddress","postalCode":"20600","addressLocality":"Casablanca","addressCountry":"MA"},"availableLanguage":["ar","fr"],"geo":{"@type":"GeoCoordinates","latitude":33.6033131,"longitude":-7.5163551},"hasMap":"https://maps.app.goo.gl/TBDZTzGZH8xp4rPT7","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"19:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"09:00","closes":"18:00"}]}</script>
 </head>
 <body>
@@ -242,9 +242,10 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     <label>Date souhaitée<input name="date" type="date"></label>
    </div>
    <label>Bref résumé (facultatif)<textarea name="msg" placeholder="Évitez les détails sensibles, nous en parlerons au cabinet"></textarea></label>
-   <button class="btn btn-main" type="submit">Envoyer la demande par WhatsApp</button>
+   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <button class="btn btn-main" type="submit">Envoyer la demande</button>
    <p class="note" id="err" role="alert"></p>
-   <div class="done" id="done" aria-live="polite"><p>Votre demande est prête. Appuyez sur le bouton pour l'envoyer au cabinet par WhatsApp.</p><a class="btn btn-wa" id="send" href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>Ouvrir WhatsApp et envoyer</a></div>
+   <div class="done" id="done" aria-live="polite"><p id="done-t">Votre demande a été envoyée au cabinet ✓ Nous vous rappellerons pour confirmer le rendez-vous. Pour une réponse plus rapide, vous pouvez aussi l'envoyer par WhatsApp.</p><a class="btn btn-wa" id="send" href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>Envoyer aussi par WhatsApp</a></div>
    <p class="note">Vos données servent uniquement à fixer le rendez-vous, conformément à la loi 09-08 relative à la protection des données personnelles.</p>
   </form>
  </div>
@@ -280,8 +281,10 @@ if(f)f.addEventListener('submit',e=>{
  err.textContent='';
  const t=`Demande de rendez-vous\nNom : ${d.name}\nTéléphone : ${d.phone}\nAffaire : ${d.topic}`+(d.date?`\nDate souhaitée : ${d.date}`:'')+(d.msg?`\nRésumé : ${d.msg}`:'');
  document.getElementById('send').href=waURL(t);
- document.getElementById('done').classList.add('show');
- document.getElementById('send').focus();
+ const b=f.querySelector('[type=submit]');b.disabled=true;
+ fetch('/api/contact',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(d,{lang:'fr'}))})
+  .then(r=>{if(!r.ok)throw 0}).catch(()=>{document.getElementById('done-t').textContent='La demande n\'a pas pu être envoyée par le site. Merci de l\'envoyer par WhatsApp.'})
+  .then(()=>{b.disabled=false;document.getElementById('done').classList.add('show');document.getElementById('send').focus()});
 });
 const ml=document.getElementById('map-load');
 if(ml)ml.addEventListener('click',()=>{const i=document.createElement('iframe');i.src=ml.dataset.src;i.title=ml.textContent;i.loading='lazy';i.referrerPolicy='no-referrer-when-downgrade';const m=document.getElementById('map');m.classList.add('live');m.appendChild(i)});
