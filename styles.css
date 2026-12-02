@@ -181,3 +181,15 @@ a.kicker:hover{color:#fff}
 
 .portrait.emblem{background:var(--blue);display:grid;place-items:center;padding:8%}
 .portrait.emblem .medal{width:100%;filter:none}
+
+/* Google reviews (static snapshot, no third-party script) */
+.rev-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px;margin-bottom:28px}
+.rev-head h2{margin:0}
+.score{display:inline-flex;align-items:center;gap:10px;text-decoration:none;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 16px 8px 12px}
+.score .g{width:22px;height:22px}.score b{font-size:20px}.score span:last-child{color:var(--mute);font-size:14px}
+.stars{color:#f4b400;letter-spacing:2px;font-size:16px}
+.revs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.rev{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:10px}
+.rev blockquote{margin:0;font-size:16px;line-height:1.7;flex:1}
+.rev figcaption{font-weight:600;font-size:15px;color:var(--mute)}
+#reviews .cta{margin-top:24px}
