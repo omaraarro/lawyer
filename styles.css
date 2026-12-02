@@ -193,3 +193,10 @@ a.kicker:hover{color:#fff}
 .rev blockquote{margin:0;font-size:16px;line-height:1.7;flex:1}
 .rev figcaption{font-weight:600;font-size:15px;color:var(--mute)}
 #reviews .cta{margin-top:24px}
+.gbadge{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:15px}
+.gbadge:hover{background:rgba(255,255,255,.18)}
+.gbadge b{font-weight:600}
+@media(min-width:981px) and (max-width:1240px){.nav a{padding:8px 7px;font-size:14px}.top .wrap{gap:12px}}
+@media(min-width:981px){.nav{flex-wrap:nowrap;flex:none}.nav a{white-space:nowrap}}
+@media(min-width:981px) and (max-width:1240px){.brand small{display:none}.top .btn{padding:0 12px}}
+@media(min-width:981px) and (max-width:1140px){.top .btn{display:none}}
