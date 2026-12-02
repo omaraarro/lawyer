@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/admin/admin.css?v=1">
+<link rel="stylesheet" href="/admin/admin.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -20,6 +20,7 @@
  <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></g></symbol>
  <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></g></symbol>
  <symbol id="i-site" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></g></symbol>
@@ -31,8 +32,10 @@
   <img src="/img/avatar-192.jpg" alt="" width="72" height="72" class="login-avatar">
   <h1>Espace administration</h1>
   <p class="muted">Cabinet de Maître Elkhalifi Abdelkrim</p>
+  <label for="user">Nom d'utilisateur</label>
+  <input id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
   <label for="pw">Mot de passe</label>
-  <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
+  <div class="pw-wrap"><input id="pw" name="password" type="password" autocomplete="current-password" required><button type="button" class="pw-eye" id="pw-eye" aria-label="Afficher le mot de passe"><svg><use href="#i-eye"/></svg></button></div>
   <p class="form-error" id="login-err" role="alert"></p>
   <button class="btn primary block" type="submit">Se connecter</button>
   <a class="muted small" href="/">← Retour au site</a>
@@ -45,6 +48,7 @@
   <a class="brand" href="#/"><img src="/img/avatar-96.webp" alt="" width="36" height="36"><span><b>Tableau de bord</b><small>Maître Elkhalifi Abdelkrim</small></span></a>
   <nav class="top-actions">
    <a class="btn ghost" href="/" target="_blank" rel="noopener"><svg><use href="#i-site"/></svg><span>Voir le site</span></a>
+   <button class="btn ghost" id="chpw"><svg><use href="#i-key"/></svg><span>Mot de passe</span></button>
    <button class="btn ghost" id="logout"><svg><use href="#i-out"/></svg><span>Déconnexion</span></button>
   </nav>
  </header>
@@ -128,8 +132,18 @@
  <h3 id="m-title"></h3><p id="m-text" class="muted"></p><input id="m-input" hidden>
  <div class="modal-actions"><button class="btn" id="m-cancel">Annuler</button><button class="btn primary" id="m-ok">OK</button></div>
 </div></div>
+<div class="modal" id="pw-modal" hidden><form class="modal-card" id="pw-form" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+ <h3 id="pw-title">Changer le mot de passe</h3>
+ <p class="muted">Au moins 10 caractères. Vous resterez connecté sur cet appareil ; les autres appareils seront déconnectés.</p>
+ <input type="text" name="username" autocomplete="username" value="karimadmin" hidden>
+ <label class="field"><span class="lbl">Mot de passe actuel</span><input id="pw-cur" type="password" autocomplete="current-password" required></label>
+ <label class="field"><span class="lbl">Nouveau mot de passe</span><input id="pw-new" type="password" autocomplete="new-password" minlength="10" required></label>
+ <label class="field"><span class="lbl">Confirmer le nouveau mot de passe</span><input id="pw-new2" type="password" autocomplete="new-password" minlength="10" required></label>
+ <p class="form-error" id="pw-err" role="alert"></p>
+ <div class="modal-actions"><button type="button" class="btn" id="pw-cancel">Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div>
+</form></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/admin/app.js?v=1"></script>
+<script src="/admin/app.js?v=2"></script>
 </body>
 </html>

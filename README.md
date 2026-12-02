@@ -21,5 +21,5 @@ Any static host works: Netlify, Cloudflare Pages, Vercel or GitHub Pages (free, 
 ## Tableau de bord (articles)
 
 - Adresse : https://elkhalifiabdelkrim.com/admin/
-- Mot de passe : secret Cloudflare `ADMIN_PASSWORD` (Workers & Pages → lawyer → Settings → Variables and secrets).
+- Identifiant : `karimadmin`. Le mot de passe est stocké uniquement sous forme de hachage PBKDF2 (`ADMIN_HASH`) et peut être changé depuis le tableau de bord (bouton « Mot de passe »).
 - Les articles sont stockés dans la base D1 `lawyer-db` ; le Worker (`src/worker.js`) affiche `/articles`, `/articles/fr`, `/articles/<id>`, le sitemap et les 3 derniers articles sur l'accueil.

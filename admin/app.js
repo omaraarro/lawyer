@@ -49,10 +49,10 @@
     $('#app').hidden = true; $('#login').hidden = false;
     var err = $('#login-err');
     if (notConfigured) {
-      err.innerHTML = 'Le mot de passe n’est pas encore défini. Dans Cloudflare : Workers &amp; Pages → lawyer → Settings → Variables and secrets → ajoutez un secret <b>ADMIN_PASSWORD</b>.';
+      err.textContent = 'L\u2019accès administrateur n\u2019est pas encore configuré.';
       err.classList.add('info');
     }
-    setTimeout(function () { $('#pw').focus(); }, 30);
+    setTimeout(function () { ($('#user').value ? $('#pw') : $('#user')).focus(); }, 30);
   }
   function showApp() { $('#login').hidden = true; $('#app').hidden = false; route(); }
 
@@ -60,12 +60,12 @@
     e.preventDefault();
     var btn = this.querySelector('button'), err = $('#login-err');
     btn.disabled = true; err.textContent = ''; err.classList.remove('info');
-    api('/api/login', { method: 'POST', body: { password: $('#pw').value } })
+    api('/api/login', { method: 'POST', body: { username: $('#user').value.trim(), password: $('#pw').value } })
       .then(function () { $('#pw').value = ''; showApp(); })
       .catch(function (x) {
         err.textContent = x.status === 429 ? 'Trop de tentatives. Réessayez dans 15 minutes.'
           : x.status === 503 ? 'Le mot de passe administrateur n’est pas encore configuré.'
-          : 'Mot de passe incorrect.';
+          : 'Nom d\u2019utilisateur ou mot de passe incorrect.';
         $('#pw').select();
       })
       .then(function () { btn.disabled = false; });
@@ -73,6 +73,30 @@
   $('#logout').addEventListener('click', function () {
     if (!confirmLeave()) return;
     api('/api/logout', { method: 'POST' }).catch(function () {}).then(function () { ed.dirty = false; location.hash = '#/'; showLogin(); });
+  });
+
+  $('#pw-eye').addEventListener('click', function () {
+    var i = $('#pw'), show = i.type === 'password';
+    i.type = show ? 'text' : 'password';
+    this.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+    i.focus();
+  });
+
+  /* ---------- change password ---------- */
+  function closePw() { $('#pw-modal').hidden = true; $('#pw-form').reset(); $('#pw-err').textContent = ''; }
+  $('#chpw').addEventListener('click', function () { $('#pw-modal').hidden = false; setTimeout(function () { $('#pw-cur').focus(); }, 30); });
+  $('#pw-cancel').addEventListener('click', closePw);
+  $('#pw-modal').addEventListener('click', function (e) { if (e.target === this) closePw(); });
+  $('#pw-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('#pw-err'), n = $('#pw-new').value, btn = this.querySelector('[type=submit]');
+    if (n.length < 10) { err.textContent = 'Le nouveau mot de passe doit contenir au moins 10 caractères.'; return; }
+    if (n !== $('#pw-new2').value) { err.textContent = 'Les deux nouveaux mots de passe ne sont pas identiques.'; return; }
+    btn.disabled = true; err.textContent = '';
+    api('/api/password', { method: 'POST', body: { current: $('#pw-cur').value, next: n } })
+      .then(function () { closePw(); toast('Mot de passe modifié \u2713', 'ok'); })
+      .catch(function (x) { if (x.message !== 'session') err.textContent = x.status === 403 ? 'Le mot de passe actuel est incorrect.' : 'La modification a échoué.'; })
+      .then(function () { btn.disabled = false; });
   });
 
   /* ---------- router ---------- */

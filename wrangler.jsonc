@@ -12,6 +12,7 @@
     "html_handling": "auto-trailing-slash",
     "run_worker_first": true
   },
+  "vars": { "ADMIN_USER": "karimadmin", "ADMIN_HASH": "pbkdf2$100000$49508487yT_pUZNqr_B6jw$qDKptMWmLP8eb4tZJGgtZSkaES5g3EimJtiFAL21KBk" },
   "d1_databases": [
     { "binding": "DB", "database_name": "lawyer-db", "database_id": "2a31f057-a442-4555-9ebb-5ac26aec3167" }
   ]

@@ -157,3 +157,9 @@ input:focus,textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3
  #view-edit .head-actions #preview{flex:0 0 auto}
  .toast{bottom:84px}
 }
+
+.pw-wrap{position:relative}
+.pw-wrap input{padding-inline-end:46px}
+.pw-eye{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:transparent;color:var(--muted);border-radius:8px;cursor:pointer;display:grid;place-items:center}
+.pw-eye:hover{background:#f1efe9;color:var(--blue)}
+.modal-card .field{text-align:start}

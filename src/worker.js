@@ -2,7 +2,7 @@
 // - Serves the static site (assets) and injects the latest articles into the home pages.
 // - Renders article pages from the D1 database: /articles, /articles/fr, /articles/:id
 // - Admin API for the dashboard (/admin): password login, create/edit/publish articles.
-// The admin password is the Worker secret ADMIN_PASSWORD (set in the Cloudflare dashboard).
+// Admin login: username ADMIN_USER + PBKDF2 hash ADMIN_HASH (wrangler.jsonc vars); password changeable from the dashboard.
 
 const SITE = 'https://elkhalifiabdelkrim.com';
 const COOKIE = 'adm';
@@ -91,28 +91,53 @@ async function sanitize(input) {
   return out.replace(/^<body>|<\/body>$/g, '').replace(/<p>\s*(<br>)?\s*<\/p>/g, '').trim();
 }
 
-/* ---------- auth ---------- */
-async function hmacKey(secret) {
-  return crypto.subtle.importKey('raw', new TextEncoder().encode('session:' + secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+/* ---------- auth ----------
+   Credentials: username env.ADMIN_USER, password stored only as a PBKDF2 hash
+   (env.ADMIN_HASH, replaced by meta 'pw_hash' once changed from the dashboard).
+   Sessions are signed with a random key kept in D1 (rotated on password change). */
+const enc = new TextEncoder();
+const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function pbkdf2(password, salt, iter) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  return b64u(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, k, 256));
 }
-async function sign(secret, data) { return b64u(await crypto.subtle.sign('HMAC', await hmacKey(secret), new TextEncoder().encode(data))); }
+async function hashPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return `pbkdf2$100000$${b64u(salt)}$${await pbkdf2(password, salt, 100000)}`;
+}
+async function storedHash(env) {
+  return (await env.DB.prepare(`SELECT v FROM meta WHERE k='pw_hash'`).first('v')) || env.ADMIN_HASH || '';
+}
+async function checkPassword(given, stored) {
+  const [alg, iter, salt, hash] = String(stored).split('$');
+  if (alg !== 'pbkdf2' || !hash) return false;
+  return safeEq(await pbkdf2(given, unb64u(salt), +iter), hash);
+}
+async function sessionKey(env) {
+  let k = await env.DB.prepare(`SELECT v FROM meta WHERE k='session_key'`).first('v');
+  if (!k) {
+    k = b64u(crypto.getRandomValues(new Uint8Array(32)));
+    await env.DB.prepare(`INSERT OR IGNORE INTO meta (k,v) VALUES ('session_key',?)`).bind(k).run();
+    k = await env.DB.prepare(`SELECT v FROM meta WHERE k='session_key'`).first('v');
+  }
+  return k;
+}
+async function sign(secret, data) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64u(await crypto.subtle.sign('HMAC', key, enc.encode(data)));
+}
 async function makeSession(env) {
   const exp = Date.now() + SESSION_DAYS * 864e5;
-  return `${exp}.${await sign(env.ADMIN_PASSWORD, String(exp))}`;
+  return `${exp}.${await sign(await sessionKey(env), String(exp))}`;
 }
 async function isAuthed(req, env) {
-  if (!env.ADMIN_PASSWORD) return false;
   const m = (req.headers.get('cookie') || '').match(new RegExp(`(?:^|; )${COOKIE}=([^;]+)`));
   if (!m) return false;
   const [exp, sig] = m[1].split('.');
   if (!exp || !sig || +exp < Date.now()) return false;
-  return safeEq(sig, await sign(env.ADMIN_PASSWORD, exp));
+  return safeEq(sig, await sign(await sessionKey(env), exp));
 }
 function safeEq(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
-async function passwordOk(given, env) {
-  const a = await sign(env.ADMIN_PASSWORD, 'pw:' + given), b = await sign(env.ADMIN_PASSWORD, 'pw:' + env.ADMIN_PASSWORD);
-  return safeEq(a, b);
-}
 const cookie = (v, maxAge) => `${COOKIE}=${v}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 
 /* ---------- public rendering ---------- */
@@ -205,24 +230,37 @@ async function api(req, env, path) {
   const method = req.method;
   const ip = req.headers.get('cf-connecting-ip') || 'local';
   if (path === '/api/login' && method === 'POST') {
-    if (!env.ADMIN_PASSWORD) return json({ error: 'not_configured' }, 503);
+    const stored = await storedHash(env);
+    if (!stored || !env.ADMIN_USER) return json({ error: 'not_configured' }, 503);
     const since = Date.now() - 15 * 60e3;
     const n = await env.DB.prepare(`SELECT COUNT(*) AS n FROM login_attempts WHERE ip=? AND ts>?`).bind(ip, since).first('n');
     if (n >= 5) return json({ error: 'too_many' }, 429);
     const b = await readBody(req);
-    if (!b || typeof b.password !== 'string' || !(await passwordOk(b.password, env))) {
+    const okUser = !!b && typeof b.username === 'string' && safeEq(b.username.trim().toLowerCase(), String(env.ADMIN_USER).toLowerCase());
+    const okPw = !!b && typeof b.password === 'string' && b.password.length <= 200 && (await checkPassword(b.password, stored));
+    if (!okUser || !okPw) {
       await env.DB.prepare(`INSERT INTO login_attempts (ip,ts) VALUES (?,?)`).bind(ip, Date.now()).run();
-      return json({ error: 'bad_password' }, 401);
+      return json({ error: 'bad_credentials' }, 401);
     }
     await env.DB.prepare(`DELETE FROM login_attempts WHERE ip=? OR ts<?`).bind(ip, since).run();
     return json({ ok: true }, 200, { 'set-cookie': cookie(await makeSession(env), SESSION_DAYS * 86400) });
   }
   if (path === '/api/logout' && method === 'POST') return json({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
-  if (path === '/api/me') return json({ authed: await isAuthed(req, env), configured: !!env.ADMIN_PASSWORD });
+  if (path === '/api/me') return json({ authed: await isAuthed(req, env), configured: !!(env.ADMIN_USER && (await storedHash(env))) });
 
   if (!(await isAuthed(req, env))) return json({ error: 'unauthorized' }, 401);
   if (method !== 'GET' && req.headers.get('x-admin') !== '1') return json({ error: 'bad_request' }, 400);
 
+  if (path === '/api/password' && method === 'POST') {
+    const b = (await readBody(req)) || {};
+    if (typeof b.current !== 'string' || !(await checkPassword(b.current, await storedHash(env)))) return json({ error: 'bad_password' }, 403);
+    if (typeof b.next !== 'string' || b.next.length < 10 || b.next.length > 200) return json({ error: 'weak_password' }, 400);
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO meta (k,v) VALUES ('pw_hash',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`).bind(await hashPassword(b.next)),
+      env.DB.prepare(`DELETE FROM meta WHERE k='session_key'`),
+    ]);
+    return json({ ok: true }, 200, { 'set-cookie': cookie(await makeSession(env), SESSION_DAYS * 86400) });
+  }
   if (path === '/api/articles' && method === 'GET') {
     const r = await env.DB.prepare(`SELECT id,lang,title,category,status,published_at,updated_at,length(body) AS size FROM articles ORDER BY COALESCE(updated_at,created_at) DESC`).all();
     return json({ items: r.results || [], today: today() });
