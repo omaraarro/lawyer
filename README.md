@@ -17,3 +17,9 @@ Plain HTML + one CSS file. No framework, no build step, ~70 KB total before gzip
 
 ## Hosting
 Any static host works: Netlify, Cloudflare Pages, Vercel or GitHub Pages (free, global CDN, HTTPS).
+
+## Tableau de bord (articles)
+
+- Adresse : https://elkhalifiabdelkrim.com/admin/
+- Mot de passe : secret Cloudflare `ADMIN_PASSWORD` (Workers & Pages → lawyer → Settings → Variables and secrets).
+- Les articles sont stockés dans la base D1 `lawyer-db` ; le Worker (`src/worker.js`) affiche `/articles`, `/articles/fr`, `/articles/<id>`, le sitemap et les 3 derniers articles sur l'accueil.

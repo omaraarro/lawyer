@@ -187,20 +187,17 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
  </div>
 </section>
 
-<section class="band" id="articles" aria-labelledby="art-t">
+<!--ARTICLES--><section class="band" id="articles" aria-labelledby="art-t">
  <div class="wrap">
   <div class="head">
    <span class="eyebrow">مقالات</span>
    <h2 id="art-t">معلومات قانونية مبسطة</h2>
    <p class="lead">مقالات عامة للتوعية بالقانون المغربي. لا تعوض دراسة ملفكم الخاص.</p>
   </div>
-  <div class="posts">
-   <a class="post" href="article.html"><div class="cov"><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#z)"/></svg><b>الأسرة</b></div><div class="t"><h3>التطليق للشقاق: المراحل والآجال</h3><p>كيف تجري مسطرة الشقاق أمام قسم قضاء الأسرة، من محاولة الصلح إلى الحكم.</p><time datetime="2026-10-12">12 أكتوبر 2026</time></div></a>
-   <a class="post" href="article.html"><div class="cov"><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#z)"/></svg><b>الشغل</b></div><div class="t"><h3>الطرد من العمل: ما الذي يجب فعله أولاً؟</h3><p>الخطوات الأولى للأجير بعد الطرد، والوثائق التي تحميه، وآجال المطالبة.</p><time datetime="2026-09-03">3 شتنبر 2026</time></div></a>
-   <a class="post" href="article.html"><div class="cov"><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#z)"/></svg><b>العقار</b></div><div class="t"><h3>قبل شراء عقار: لماذا تتحقق من الرسم العقاري؟</h3><p>الفرق بين العقار المحفظ وغير المحفظ، وما يجب مراجعته قبل التوقيع.</p><time datetime="2026-07-21">21 يوليوز 2026</time></div></a>
-  </div>
+  <div class="posts"><!--POSTS--></div>
+  <p class="cta"><a class="btn btn-ghost" href="/articles">كل المقالات</a></p>
  </div>
-</section>
+</section><!--/ARTICLES-->
 
 <section class="band" id="faq" aria-labelledby="faq-t">
  <div class="wrap">
@@ -278,7 +275,7 @@ menu.addEventListener('click',()=>{const o=nav.classList.toggle('open');menu.set
 nav.addEventListener('click',e=>{if(e.target.tagName==='A'){nav.classList.remove('open');menu.setAttribute('aria-expanded',false)}});
 
 const f=document.getElementById('book');
-f.addEventListener('submit',e=>{
+if(f)f.addEventListener('submit',e=>{
  e.preventDefault();
  const d=Object.fromEntries(new FormData(f)),err=document.getElementById('err');
  if(!d.name.trim()||d.phone.replace(/\D/g,'').length<9){err.textContent='المرجو إدخال الاسم ورقم هاتف صحيح.';return}
@@ -290,7 +287,7 @@ f.addEventListener('submit',e=>{
 });
 const ml=document.getElementById('map-load');
 if(ml)ml.addEventListener('click',()=>{const i=document.createElement('iframe');i.src=ml.dataset.src;i.title=ml.textContent;i.loading='lazy';i.referrerPolicy='no-referrer-when-downgrade';const m=document.getElementById('map');m.classList.add('live');m.appendChild(i)});
-document.getElementById('y').textContent=new Date().getFullYear();
+var yy=document.getElementById('y');if(yy)yy.textContent=new Date().getFullYear();
 }
 </script>
 </body>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tableau de bord · Cabinet Elkhalifi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23163a74'/%3E%3Cpath d='M20 8l3.5 8.5L32 20l-8.5 3.5L20 32l-3.5-8.5L8 20l8.5-3.5z' fill='%23e9dcc4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/admin/admin.css?v=1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></g></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></g></symbol>
+ <symbol id="i-site" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></g></symbol>
+</defs></svg>
+
+<!-- Login -->
+<main id="login" class="login" hidden>
+ <form class="login-card" id="login-form">
+  <img src="/img/avatar-192.jpg" alt="" width="72" height="72" class="login-avatar">
+  <h1>Espace administration</h1>
+  <p class="muted">Cabinet de Maître Elkhalifi Abdelkrim</p>
+  <label for="pw">Mot de passe</label>
+  <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
+  <p class="form-error" id="login-err" role="alert"></p>
+  <button class="btn primary block" type="submit">Se connecter</button>
+  <a class="muted small" href="/">← Retour au site</a>
+ </form>
+</main>
+
+<!-- App -->
+<div id="app" hidden>
+ <header class="topbar">
+  <a class="brand" href="#/"><img src="/img/avatar-96.webp" alt="" width="36" height="36"><span><b>Tableau de bord</b><small>Maître Elkhalifi Abdelkrim</small></span></a>
+  <nav class="top-actions">
+   <a class="btn ghost" href="/" target="_blank" rel="noopener"><svg><use href="#i-site"/></svg><span>Voir le site</span></a>
+   <button class="btn ghost" id="logout"><svg><use href="#i-out"/></svg><span>Déconnexion</span></button>
+  </nav>
+ </header>
+
+ <!-- List view -->
+ <section id="view-list" class="view" hidden>
+  <div class="page-head">
+   <div><h1>Articles</h1><p class="muted">Rédigez, publiez et gérez les articles du site, en arabe et en français.</p></div>
+   <a class="btn primary" href="#/new"><svg><use href="#i-plus"/></svg>Nouvel article</a>
+  </div>
+  <div class="stats">
+   <div class="stat"><span class="stat-ic pub"><svg><use href="#i-check"/></svg></span><div><b id="s-pub">0</b><span>Publiés</span></div></div>
+   <div class="stat"><span class="stat-ic draft"><svg><use href="#i-edit"/></svg></span><div><b id="s-draft">0</b><span>Brouillons</span></div></div>
+   <div class="stat"><span class="stat-ic ar">ع</span><div><b id="s-ar">0</b><span>En arabe</span></div></div>
+   <div class="stat"><span class="stat-ic fr">Fr</span><div><b id="s-fr">0</b><span>En français</span></div></div>
+  </div>
+  <div class="toolbar-row">
+   <div class="seg" role="tablist" id="f-status">
+    <button data-v="all" class="on">Tous</button><button data-v="published">Publiés</button><button data-v="draft">Brouillons</button>
+   </div>
+   <div class="seg" id="f-lang"><button data-v="all" class="on">Toutes langues</button><button data-v="ar">العربية</button><button data-v="fr">Français</button></div>
+   <label class="search"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Rechercher un titre…"></label>
+  </div>
+  <div class="card list" id="list"></div>
+ </section>
+
+ <!-- Editor view -->
+ <section id="view-edit" class="view" hidden>
+  <div class="page-head">
+   <div class="crumbs"><a href="#/" class="btn ghost sm"><svg><use href="#i-back"/></svg>Articles</a><span id="save-state" class="save-state"></span></div>
+   <div class="head-actions">
+    <a class="btn ghost" id="preview" target="_blank" rel="noopener" hidden><svg><use href="#i-eye"/></svg>Aperçu</a>
+    <button class="btn" id="save-draft">Enregistrer le brouillon</button>
+    <button class="btn accent" id="publish"><svg><use href="#i-check"/></svg><span>Publier</span></button>
+   </div>
+  </div>
+  <div class="editor-grid">
+   <div class="card editor-card">
+    <input id="title" class="title-input" placeholder="Titre de l'article" maxlength="200" autocomplete="off">
+    <div class="rte-bar" id="rte-bar" role="toolbar" aria-label="Mise en forme">
+     <button data-cmd="h2" title="Grand titre">H2</button>
+     <button data-cmd="h3" title="Sous-titre">H3</button>
+     <button data-cmd="p" title="Paragraphe">¶</button>
+     <span class="sep"></span>
+     <button data-cmd="bold" title="Gras (Ctrl+B)"><b>B</b></button>
+     <button data-cmd="italic" title="Italique (Ctrl+I)"><i>I</i></button>
+     <span class="sep"></span>
+     <button data-cmd="insertUnorderedList" title="Liste à puces">• —</button>
+     <button data-cmd="insertOrderedList" title="Liste numérotée">1.</button>
+     <button data-cmd="blockquote" title="Encadré / citation">❝</button>
+     <button data-cmd="link" title="Lien">Lien</button>
+     <span class="sep"></span>
+     <button data-cmd="removeFormat" title="Effacer la mise en forme">Effacer</button>
+    </div>
+    <div id="body" class="rte" contenteditable="true" spellcheck="true" data-ph="Commencez à écrire votre article ici…"></div>
+    <div class="editor-foot muted small"><span id="wc">0 mot</span><span>Astuce : Ctrl+S pour enregistrer</span></div>
+   </div>
+   <aside class="side">
+    <div class="card pad">
+     <h3>Publication</h3>
+     <div class="field"><span class="lbl">Langue</span>
+      <div class="seg full" id="lang"><button data-v="ar" class="on">العربية</button><button data-v="fr">Français</button></div></div>
+     <div class="field"><span class="lbl">Statut</span><div id="status-pill" class="pill draft">Brouillon</div></div>
+     <label class="field"><span class="lbl">Date de publication</span><input id="date" type="date"></label>
+    </div>
+    <div class="card pad">
+     <h3>Détails</h3>
+     <label class="field"><span class="lbl">Catégorie</span><input id="category" list="cats" maxlength="60" placeholder="Ex. : الأسرة, Travail…"><datalist id="cats"></datalist></label>
+     <label class="field"><span class="lbl">Résumé <em class="muted">(affiché sur la carte)</em></span><textarea id="excerpt" rows="4" maxlength="300" placeholder="Laissez vide pour utiliser le début de l'article"></textarea><span class="muted small" id="ex-count">0 / 300</span></label>
+    </div>
+    <div class="card pad danger-zone" id="danger" hidden>
+     <button class="btn danger block" id="del"><svg><use href="#i-trash"/></svg>Supprimer l'article</button>
+    </div>
+   </aside>
+  </div>
+ </section>
+</div>
+
+<!-- Dialog + toast -->
+<div class="modal" id="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="m-title">
+ <h3 id="m-title"></h3><p id="m-text" class="muted"></p><input id="m-input" hidden>
+ <div class="modal-actions"><button class="btn" id="m-cancel">Annuler</button><button class="btn primary" id="m-ok">OK</button></div>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/admin/app.js?v=1"></script>
+</body>
+</html>

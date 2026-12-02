@@ -185,20 +185,17 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
  </div>
 </section>
 
-<section class="band" id="articles" aria-labelledby="art-t">
+<!--ARTICLES--><section class="band" id="articles" aria-labelledby="art-t">
  <div class="wrap">
   <div class="head">
    <span class="eyebrow">Articles</span>
    <h2 id="art-t">Le droit marocain expliqué simplement</h2>
    <p class="lead">Articles d'information générale. Ils ne remplacent pas l'étude de votre dossier particulier.</p>
   </div>
-  <div class="posts">
-   <a class="post" href="article.html"><div class="cov"><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#z)"/></svg><b>Famille</b></div><div class="t"><h3>Le divorce pour discorde : étapes et délais</h3><p>Comment se déroule la procédure de chiqaq devant la section de la famille, de la tentative de conciliation au jugement.</p><time datetime="2026-10-12">12 octobre 2026</time></div></a>
-   <a class="post" href="article.html"><div class="cov"><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#z)"/></svg><b>Travail</b></div><div class="t"><h3>Licencié : que faire en premier ?</h3><p>Les premiers réflexes du salarié après un licenciement, les preuves à conserver et les délais pour agir.</p><time datetime="2026-09-03">3 septembre 2026</time></div></a>
-   <a class="post" href="article.html"><div class="cov"><svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#z)"/></svg><b>Immobilier</b></div><div class="t"><h3>Avant d'acheter : pourquoi vérifier le titre foncier ?</h3><p>Bien immatriculé ou non : ce qu'il faut contrôler avant de signer.</p><time datetime="2026-07-21">21 juillet 2026</time></div></a>
-  </div>
+  <div class="posts"><!--POSTS--></div>
+  <p class="cta"><a class="btn btn-ghost" href="/articles/fr">Tous les articles</a></p>
  </div>
-</section>
+</section><!--/ARTICLES-->
 
 <section class="band" id="faq" aria-labelledby="faq-t">
  <div class="wrap">
@@ -276,7 +273,7 @@ menu.addEventListener('click',()=>{const o=nav.classList.toggle('open');menu.set
 nav.addEventListener('click',e=>{if(e.target.tagName==='A'){nav.classList.remove('open');menu.setAttribute('aria-expanded',false)}});
 
 const f=document.getElementById('book');
-f.addEventListener('submit',e=>{
+if(f)f.addEventListener('submit',e=>{
  e.preventDefault();
  const d=Object.fromEntries(new FormData(f)),err=document.getElementById('err');
  if(!d.name.trim()||d.phone.replace(/\D/g,'').length<9){err.textContent='Merci d\'indiquer votre nom et un numéro de téléphone valide.';return}
@@ -288,7 +285,7 @@ f.addEventListener('submit',e=>{
 });
 const ml=document.getElementById('map-load');
 if(ml)ml.addEventListener('click',()=>{const i=document.createElement('iframe');i.src=ml.dataset.src;i.title=ml.textContent;i.loading='lazy';i.referrerPolicy='no-referrer-when-downgrade';const m=document.getElementById('map');m.classList.add('live');m.appendChild(i)});
-document.getElementById('y').textContent=new Date().getFullYear();
+var yy=document.getElementById('y');if(yy)yy.textContent=new Date().getFullYear();
 }
 </script>
 </body>
