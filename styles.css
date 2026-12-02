@@ -200,3 +200,6 @@ a.kicker:hover{color:#fff}
 @media(min-width:981px){.nav{flex-wrap:nowrap;flex:none}.nav a{white-space:nowrap}}
 @media(min-width:981px) and (max-width:1240px){.brand small{display:none}.top .btn{padding:0 12px}}
 @media(min-width:981px) and (max-width:1140px){.top .btn{display:none}}
+.brand .avatar{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--sand);background:#cfc6b8}
+.brand .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:760px){.brand .avatar{width:38px;height:38px}}
