@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>
 /* Language: saved choice (cookie) first, then the phone/browser language. Crawlers are never redirected. */
-(function(){try{var here=document.documentElement.lang,m=document.cookie.match(/(?:^|; )lang=(ar|fr)/),want=m&&m[1];
+(function(){try{try{if(!sessionStorage.getItem('r0'))sessionStorage.setItem('r0',JSON.stringify([document.referrer,location.search]))}catch(e){}var here=document.documentElement.lang,m=document.cookie.match(/(?:^|; )lang=(ar|fr)/),want=m&&m[1];
 if(!want&&!/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)){var l=navigator.languages||[navigator.language||''];for(var i=0;i<l.length;i++){var c=(l[i]||'').slice(0,2).toLowerCase();if(c==='ar'||c==='fr'){want=c;break}}}
 if(want&&want!==here){location.replace((want==='fr'?'fr.html':'./')+location.hash);return}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');if(a)document.cookie='lang='+a.getAttribute('hreflang')+'; Max-Age=31536000; Path=/; SameSite=Lax'})}catch(e){}})();
@@ -291,6 +291,9 @@ if(f)f.addEventListener('submit',e=>{
 const ml=document.getElementById('map-load');
 if(ml)ml.addEventListener('click',()=>{const i=document.createElement('iframe');i.src=ml.dataset.src;i.title=ml.textContent;i.loading='lazy';i.referrerPolicy='no-referrer-when-downgrade';const m=document.getElementById('map');m.classList.add('live');m.appendChild(i)});
 var yy=document.getElementById('y');if(yy)yy.textContent=new Date().getFullYear();
+/* visit stats: no cookie, robots without JavaScript are not counted */
+try{var ss=sessionStorage,r0=ss.getItem('r0');if(!r0){r0=JSON.stringify([document.referrer,location.search]);ss.setItem('r0',r0)}r0=JSON.parse(r0);var nv=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(!navigator.webdriver&&navigator.sendBeacon)navigator.sendBeacon('/api/hit',JSON.stringify({p:location.pathname,r:r0[0],q:r0[1],t:nv&&nv.type}))}catch(e){}
+
 }
 </script>
 </body>

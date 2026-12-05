@@ -364,8 +364,24 @@
       $('#o-req').textContent = o.new_requests;
       $('#o-today').textContent = o.agenda.filter(function (a) { return a.date === o.today; }).length;
       $('#o-arts').textContent = o.articles.published || 0;
-      var total = o.visits.reduce(function (s, v) { return s + v.n; }, 0);
-      $('#o-visits').textContent = total;
+      var sum = function (k) { return o.visits.reduce(function (s, v) { return s + (v[k] || 0); }, 0); };
+      var vis = sum('visitors'), views = sum('views'), rel = sum('reloads');
+      var todayV = (o.visits.filter(function (v) { return v.day === o.today; })[0] || {}).visitors || 0;
+      $('#o-visits').textContent = vis;
+      $('#o-kpis').innerHTML = [['Visiteurs', vis], ['Aujourd\u2019hui', todayV], ['Pages vues', views], ['Actualisations', rel], ['Pages / visiteur', vis ? (views / vis).toFixed(1).replace('.', ',') : '–']]
+        .map(function (k) { return '<div><b>' + k[1] + '</b><span>' + k[0] + '</span></div>'; }).join('');
+      var SRC = { google: ['Google', '#4285f4'], facebook: ['Facebook', '#1877f2'], instagram: ['Instagram', '#d62976'], whatsapp: ['WhatsApp', '#25a35a'], direct: ['Accès direct', '#163a74'],
+        search: ['Autres moteurs (Bing…)', '#6b7280'], linkedin: ['LinkedIn', '#0a66c2'], tiktok: ['TikTok', '#111'], youtube: ['YouTube', '#e62117'], twitter: ['X (Twitter)', '#111'] };
+      var srcs = {}; o.sources.forEach(function (x) { var k = /^site:/.test(x.source) ? 'Autres sites' : x.source; srcs[k] = (srcs[k] || 0) + x.n; });
+      var others = o.sources.filter(function (x) { return /^site:/.test(x.source); }).map(function (x) { return x.source.slice(5); }).slice(0, 4);
+      var rows = Object.keys(srcs).map(function (k) { return [k, srcs[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+      var stot = rows.reduce(function (s, r) { return s + r[1]; }, 0) || 1;
+      $('#o-sources').innerHTML = rows.length ? rows.map(function (r) {
+        var k = r[0], meta = SRC[k] || (k === 'Autres sites' ? ['Autres sites', '#b2462a'] : [/^utm:/.test(k) ? 'Campagne « ' + k.slice(4) + ' »' : k, '#8a6d3b']);
+        var pct = Math.round(r[1] / stot * 100);
+        return '<div class="src"><div class="src-l"><span>' + esc(meta[0]) + (k === 'Autres sites' && others.length ? ' <small class="muted">(' + esc(others.join(', ')) + ')</small>' : '') + '</span><b>' + r[1] + ' <small class="muted">· ' + pct + '%</small></b></div>' +
+          '<div class="src-bar"><i style="width:' + Math.max(2, pct) + '%;background:' + meta[1] + '"></i></div></div>';
+      }).join('') : '<p class="empty-s">Les sources apparaîtront avec les prochaines visites.</p>';
       // agenda
       var byDay = {}, html = '';
       o.agenda.forEach(function (a) { (byDay[a.date] = byDay[a.date] || []).push(a); });
@@ -376,15 +392,15 @@
         return '<a class="mini-rq" href="#/demandes"><span class="dot ' + r.status + '"></span><span><b dir="auto">' + esc(r.name) + '</b><small class="muted" dir="auto">' + esc(r.topic || '') + ' · ' + since(r.created_at) + '</small></span></a>';
       }).join('') : '<p class="empty-s">Aucune demande en attente. Les demandes du formulaire du site arrivent ici.</p>';
       // chart: 30 days
-      var map = {}; o.visits.forEach(function (v) { map[v.day] = v.n; });
+      var map = {}, mapV = {}; o.visits.forEach(function (v) { map[v.day] = v.visitors; mapV[v.day] = v.views; });
       var days = [], d0 = new Date(o.from + 'T12:00:00');
-      for (var i = 0; i < 30; i++) { var d = new Date(d0.getTime() + i * 864e5); var k = d.toISOString().slice(0, 10); days.push({ k: k, n: map[k] || 0 }); }
+      for (var i = 0; i < 30; i++) { var d = new Date(d0.getTime() + i * 864e5); var k = d.toISOString().slice(0, 10); days.push({ k: k, n: map[k] || 0, v: mapV[k] || 0 }); }
       var max = Math.max.apply(null, days.map(function (x) { return x.n; }).concat([1]));
       $('#o-chart').innerHTML = days.map(function (x, i) {
-        return '<span class="bar' + (x.k === o.today ? ' now' : '') + '" style="height:' + Math.max(2, Math.round(x.n / max * 100)) + '%" title="' + fmtDate(x.k) + ' : ' + x.n + ' visite' + (x.n > 1 ? 's' : '') + '"><i>' + (x.n || '') + '</i></span>';
+        return '<span class="bar' + (x.k === o.today ? ' now' : '') + '" style="height:' + Math.max(2, Math.round(x.n / max * 100)) + '%" title="' + fmtDate(x.k) + ' : ' + x.n + ' visiteur' + (x.n > 1 ? 's' : '') + ', ' + x.v + ' page' + (x.v > 1 ? 's' : '') + ' vue' + (x.v > 1 ? 's' : '') + '"><i>' + (x.n || '') + '</i></span>';
       }).join('') + '<span class="axis"><span>' + fmtDate(days[0].k) + '</span><span>Aujourd’hui</span></span>';
       var names = { '/': 'Accueil (arabe)', '/fr': 'Accueil (français)', '/articles': 'Articles (arabe)', '/articles/fr': 'Articles (français)' };
-      $('#o-pages').innerHTML = o.pages.length ? '<h4>Pages les plus vues</h4>' + o.pages.map(function (pg) {
+      $('#o-pages').innerHTML = o.pages.length ? '<h4 class="sub">Pages les plus vues</h4>' + o.pages.map(function (pg) {
         return '<div class="pg"><span dir="auto">' + esc(pg.title || names[pg.path] || pg.path) + '</span><b>' + pg.n + '</b></div>';
       }).join('') : '<p class="empty-s">Les statistiques commencent à partir d’aujourd’hui.</p>';
     }).catch(function () {});

@@ -52,6 +52,8 @@ async function init(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS requests (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT, name TEXT, phone TEXT, topic TEXT, pref_date TEXT, msg TEXT, lang TEXT, status TEXT DEFAULT 'new', note TEXT DEFAULT '')`),
     db.prepare(`CREATE TABLE IF NOT EXISTS appointments (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, time TEXT DEFAULT '', kind TEXT DEFAULT 'rdv', title TEXT NOT NULL, phone TEXT DEFAULT '', place TEXT DEFAULT '', note TEXT DEFAULT '', done INTEGER DEFAULT 0, request_id INTEGER, created_at TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS visits (day TEXT, path TEXT, n INTEGER DEFAULT 0, PRIMARY KEY (day, path))`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS hits (day TEXT, path TEXT, views INTEGER DEFAULT 0, reloads INTEGER DEFAULT 0, PRIMARY KEY (day, path))`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS visitors (day TEXT, vid TEXT, source TEXT, landing TEXT, PRIMARY KEY (day, vid))`),
   ]);
   const seeded = await db.prepare(`SELECT v FROM meta WHERE k='seeded'`).first();
   if (!seeded) {
@@ -179,11 +181,59 @@ function applySettings(t, lang, st) {
   if (st.notice_on && note) t = t.replace('<header class="top">', `<div class="notice" role="note">${esc(note)}</div>\n<header class="top">`);
   return t;
 }
-const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|monitor|curl|wget|python|headless|lighthouse|httpclient|java\//i;
-function track(env, ctx, req, path) {
-  if (!ctx || req.method !== 'GET' || BOT.test(req.headers.get('user-agent') || '')) return;
+/* ---------- visitor stats ----------
+   Counted from a small beacon sent by the page's own script (/api/hit), so robots that
+   don't run JavaScript are not counted. A visitor = anonymous daily hash of IP + browser
+   (salted, never stored in clear, no cookie). Reloads are counted apart from real views. */
+const BOT = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview|monitor|curl|wget|python|headless|lighthouse|httpclient|java\/|phantom|selenium|puppeteer|playwright/i;
+const SOURCES = [
+  ['google', /(^|\.)google\.[a-z.]+$|^com\.google\./], ['facebook', /(^|\.)(facebook\.com|fb\.com|fb\.me|messenger\.com)$/],
+  ['instagram', /(^|\.)instagram\.com$/], ['whatsapp', /(^|\.)(whatsapp\.com|wa\.me)$/], ['linkedin', /(^|\.)(linkedin\.com|lnkd\.in)$/],
+  ['tiktok', /(^|\.)tiktok\.com$/], ['youtube', /(^|\.)(youtube\.com|youtu\.be)$/], ['twitter', /(^|\.)(twitter\.com|x\.com|t\.co)$/],
+  ['search', /(^|\.)(bing\.com|yahoo\.com|duckduckgo\.com|yandex\.[a-z]+|ecosia\.org|qwant\.com|baidu\.com)$/],
+];
+function classify(ref, qs) {
+  const q = new URLSearchParams(qs || '');
+  const utm = (q.get('utm_source') || q.get('src') || '').toLowerCase().trim();
+  if (utm) {
+    for (const [k] of SOURCES) if (utm.includes(k === 'twitter' ? 'twitter' : k)) return k;
+    if (/^(wa|whats)/.test(utm)) return 'whatsapp';
+    if (/^(fb|meta)/.test(utm)) return 'facebook';
+    if (/^(ig|insta)/.test(utm)) return 'instagram';
+    return 'utm:' + utm.slice(0, 40);
+  }
+  if (q.get('fbclid')) return 'facebook';
+  if (q.get('gclid') || q.get('gbraid') || q.get('wbraid')) return 'google';
+  let host = '';
+  try { const u = new URL(ref); host = u.protocol === 'android-app:' ? u.hostname : u.hostname.replace(/^www\./, ''); } catch { return 'direct'; }
+  if (!host || host.endsWith('elkhalifiabdelkrim.com') || host.endsWith('workers.dev')) return 'direct';
+  for (const [k, re] of SOURCES) if (re.test(host)) return k;
+  return 'site:' + host.slice(0, 60);
+}
+async function visitorId(env, req) {
+  let salt = await env.DB.prepare(`SELECT v FROM meta WHERE k='visit_salt'`).first('v');
+  if (!salt) {
+    await env.DB.prepare(`INSERT OR IGNORE INTO meta (k,v) VALUES ('visit_salt',?)`).bind(b64u(crypto.getRandomValues(new Uint8Array(24)))).run();
+    salt = await env.DB.prepare(`SELECT v FROM meta WHERE k='visit_salt'`).first('v');
+  }
+  const raw = `${salt}|${today()}|${req.headers.get('cf-connecting-ip') || ''}|${req.headers.get('user-agent') || ''}`;
+  return b64u(await crypto.subtle.digest('SHA-256', enc.encode(raw))).slice(0, 22);
+}
+async function recordHit(req, env, bodyText) {
+  const ua = req.headers.get('user-agent') || '';
+  if (!ua || BOT.test(ua)) return;
   if ((req.headers.get('cookie') || '').includes(`${COOKIE}=`)) return; // don't count the lawyer's own visits
-  ctx.waitUntil(env.DB.prepare(`INSERT INTO visits (day,path,n) VALUES (?,?,1) ON CONFLICT(day,path) DO UPDATE SET n=n+1`).bind(today(), path).run().catch(() => {}));
+  let b = {}; try { b = JSON.parse(bodyText); } catch { return; }
+  let path = String(b.p || '').slice(0, 60);
+  if (path === '/index.html') path = '/'; if (path === '/fr.html') path = '/fr';
+  path = path.replace(/\/$/, '') || '/';
+  if (!/^\/(fr|articles(\/fr|\/\d+)?)?$/.test(path)) return;
+  const day = today(), reload = b.t === 'reload';
+  const vid = await visitorId(env, req);
+  await env.DB.batch([
+    env.DB.prepare(`INSERT OR IGNORE INTO visitors (day,vid,source,landing) VALUES (?,?,?,?)`).bind(day, vid, classify(String(b.r || '').slice(0, 300), String(b.q || '').slice(0, 300)), path),
+    env.DB.prepare(`INSERT INTO hits (day,path,views,reloads) VALUES (?,?,?,?) ON CONFLICT(day,path) DO UPDATE SET views=views+excluded.views, reloads=reloads+excluded.reloads`).bind(day, path, reload ? 0 : 1, reload ? 1 : 0),
+  ]);
 }
 
 async function shell(env, req, lang) {
@@ -317,20 +367,21 @@ async function api(req, env, path) {
   /* overview */
   if (path === '/api/overview' && method === 'GET') {
     const t = today(), from30 = dayOffset(-29);
-    const [nr, reqs, agenda, visits, pages, arts] = await env.DB.batch([
+    const [nr, reqs, agenda, visits, pages, arts, sources] = await env.DB.batch([
       env.DB.prepare(`SELECT COUNT(*) AS n FROM requests WHERE status='new'`),
       env.DB.prepare(`SELECT id,created_at,name,phone,topic,pref_date,status FROM requests WHERE status IN ('new','callback') ORDER BY created_at DESC LIMIT 5`),
       env.DB.prepare(`SELECT * FROM appointments WHERE date>=? AND date<=? AND done=0 ORDER BY date, time LIMIT 20`).bind(t, dayOffset(7)),
-      env.DB.prepare(`SELECT day, SUM(n) AS n FROM visits WHERE day>=? GROUP BY day ORDER BY day`).bind(from30),
-      env.DB.prepare(`SELECT path, SUM(n) AS n FROM visits WHERE day>=? GROUP BY path ORDER BY n DESC LIMIT 6`).bind(from30),
+      env.DB.prepare(`SELECT v.day, v.n AS visitors, COALESCE(h.views,0) AS views, COALESCE(h.reloads,0) AS reloads FROM (SELECT day, COUNT(*) AS n FROM visitors WHERE day>=? GROUP BY day) v LEFT JOIN (SELECT day, SUM(views) AS views, SUM(reloads) AS reloads FROM hits WHERE day>=? GROUP BY day) h ON h.day=v.day ORDER BY v.day`).bind(from30, from30),
+      env.DB.prepare(`SELECT path, SUM(views) AS n FROM hits WHERE day>=? GROUP BY path ORDER BY n DESC LIMIT 6`).bind(from30),
       env.DB.prepare(`SELECT status, COUNT(*) AS n FROM articles GROUP BY status`),
+      env.DB.prepare(`SELECT source, COUNT(*) AS n FROM visitors WHERE day>=? GROUP BY source ORDER BY n DESC`).bind(from30),
     ]);
     const titles = {};
     const ids = (pages.results || []).map((r) => (r.path.match(/^\/articles\/(\d+)$/) || [])[1]).filter(Boolean);
     if (ids.length) (await env.DB.prepare(`SELECT id,title FROM articles WHERE id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results.forEach((a) => { titles['/articles/' + a.id] = a.title; });
     return json({
       today: t, from: from30, new_requests: nr.results[0].n, requests: reqs.results, agenda: agenda.results,
-      visits: visits.results, pages: (pages.results || []).map((r) => ({ ...r, title: titles[r.path] || '' })),
+      visits: visits.results, sources: sources.results || [], pages: (pages.results || []).map((r) => ({ ...r, title: titles[r.path] || '' })),
       articles: Object.fromEntries((arts.results || []).map((r) => [r.status, r.n])),
     });
   }
@@ -462,9 +513,10 @@ export default {
     if (/\.(css|js|webp|jpg|png|svg|ico|txt|woff2?)$/.test(p)) return env.ASSETS.fetch(req);
     try {
       await init(env.DB);
+      if (p === '/api/hit' && req.method === 'POST') { const bodyText = (await req.text()).slice(0, 2000); ctx.waitUntil(recordHit(req, env, bodyText).catch((e) => console.error('hit', e))); return new Response(null, { status: 204 }); }
       if (p.startsWith('/api/')) return await api(req, env, p);
       if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
-      const page = (key, r) => { if (r.status === 200) track(env, ctx, req, key); return r; };
+      const page = (key, r) => r; // visits are counted by the page beacon (/api/hit)
       if (p === '/' || p === '/index.html') return page('/', await homePage(env, req, 'ar'));
       if (p === '/fr.html' || p === '/fr') return page('/fr', await homePage(env, req, 'fr'));
       if (p === '/articles' || p === '/articles/') return page('/articles', await listPage(env, req, 'ar'));

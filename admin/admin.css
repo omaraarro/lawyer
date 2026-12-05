@@ -258,3 +258,18 @@ a.stat:hover{border-color:#cfd8e8;box-shadow:0 4px 14px rgba(22,58,116,.08)}
 @media (max-width:640px){.two,.three{grid-template-columns:1fr}.modal{align-items:end;padding:0}.modal-card{border-radius:18px 18px 0 0;max-height:92vh;overflow:auto}.modal-card .seg.full button{padding:7px 4px;font-size:12.5px;white-space:nowrap}}
 @media (max-width:640px){.topbar{backdrop-filter:none;background:#fff}}
 @media (max-width:1320px){.top-actions .btn span,.brand small{display:none}.top-actions .btn{padding:0 11px}}
+
+/* visitor stats */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:4px 0 6px}
+.kpis div{background:#faf9f6;border-radius:10px;padding:10px 12px}
+.kpis b{display:block;font-size:22px;line-height:1.2;color:var(--blue)}
+.kpis span{font-size:12.5px;color:var(--muted)}
+.grid-2.tight{gap:28px;margin-top:6px}
+h4.sub{font-size:13px;color:var(--muted);font-weight:600;margin:14px 0 8px}
+.src{margin-bottom:10px}
+.src-l{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:4px}
+.src-bar{height:8px;border-radius:99px;background:#efece5;overflow:hidden}
+.src-bar i{display:block;height:100%;border-radius:99px}
+.help{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);line-height:1.6}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.kpis div:first-child{grid-column:1/-1}}
+.help code{background:#f1efe9;border-radius:5px;padding:1px 5px;font-size:12.5px;direction:ltr;unicode-bidi:isolate}

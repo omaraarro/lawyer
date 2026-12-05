@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/admin/admin.css?v=3">
+<link rel="stylesheet" href="/admin/admin.css?v=4">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -73,15 +73,18 @@
   <div class="stats">
    <a class="stat" href="#/demandes"><span class="stat-ic draft"><svg><use href="#i-inbox"/></svg></span><div><b id="o-req">–</b><span>Nouvelles demandes</span></div></a>
    <a class="stat" href="#/agenda"><span class="stat-ic ar"><svg><use href="#i-cal"/></svg></span><div><b id="o-today">–</b><span>Aujourd'hui à l'agenda</span></div></a>
-   <div class="stat"><span class="stat-ic pub"><svg><use href="#i-eye"/></svg></span><div><b id="o-visits">–</b><span>Visites (30 jours)</span></div></div>
+   <div class="stat"><span class="stat-ic pub"><svg><use href="#i-eye"/></svg></span><div><b id="o-visits">–</b><span>Visiteurs (30 jours)</span></div></div>
    <a class="stat" href="#/articles"><span class="stat-ic fr"><svg><use href="#i-doc"/></svg></span><div><b id="o-arts">–</b><span>Articles publiés</span></div></a>
   </div>
   <div class="grid-2">
    <div class="card pad"><div class="card-head"><h3>Les 7 prochains jours</h3><a href="#/agenda" class="small">Tout l'agenda →</a></div><div id="o-agenda"></div></div>
    <div class="card pad"><div class="card-head"><h3>Demandes à traiter</h3><a href="#/demandes" class="small">Toutes les demandes →</a></div><div id="o-reqs"></div></div>
   </div>
-  <div class="card pad" style="margin-top:18px"><div class="card-head"><h3>Visites du site</h3><span class="muted small">30 derniers jours · sans les robots ni vos propres visites</span></div>
-   <div class="chart" id="o-chart"></div><div id="o-pages" class="pages"></div></div>
+  <div class="card pad" style="margin-top:18px"><div class="card-head"><h3>Visiteurs du site</h3><span class="muted small">30 derniers jours · sans robots, sans vos propres visites</span></div>
+   <div class="kpis" id="o-kpis"></div>
+   <div class="chart" id="o-chart"></div>
+   <div class="grid-2 tight"><div><h4 class="sub">D'où viennent les visiteurs</h4><div id="o-sources"></div></div><div id="o-pages" class="pages"></div></div>
+   <p class="muted small help">Un <b>visiteur</b> est une personne (un téléphone ou un ordinateur) comptée une seule fois par jour, même si elle ouvre plusieurs pages ou actualise. Les <b>pages vues</b> ne comptent pas les actualisations, qui sont affichées à part. Aucun cookie n'est utilisé.<br><b>Astuce :</b> les liens ouverts depuis WhatsApp n'indiquent pas toujours leur origine. Quand vous partagez le site, utilisez <code>elkhalifiabdelkrim.com/?src=whatsapp</code> (ou <code>?src=facebook</code>, <code>?src=instagram</code>) pour que la source soit bien reconnue.</p></div>
  </section>
 
  <!-- Requests -->
@@ -232,6 +235,6 @@
 </form></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/admin/app.js?v=3"></script>
+<script src="/admin/app.js?v=4"></script>
 </body>
 </html>
