@@ -1,0 +1,293 @@
+// SEO landing pages: practice areas (AR + FR) and the "all of Morocco" page.
+// Keep the content honest: the office is in Casablanca only; other cities are served
+// by following cases before their courts, video meetings and powers of attorney.
+
+export const CITIES = {
+  ar: ['الدار البيضاء', 'المحمدية', 'الرباط', 'سلا', 'القنيطرة', 'مراكش', 'طنجة', 'تطوان', 'فاس', 'مكناس', 'أكادير', 'الجديدة', 'سطات', 'برشيد', 'بني ملال', 'وجدة'],
+  fr: ['Casablanca', 'Mohammedia', 'Rabat', 'Salé', 'Kénitra', 'Marrakech', 'Tanger', 'Tétouan', 'Fès', 'Meknès', 'Agadir', 'El Jadida', 'Settat', 'Berrechid', 'Béni Mellal', 'Oujda'],
+};
+export const CITIES_EN = ['Casablanca', 'Mohammedia', 'Rabat', 'Salé', 'Kenitra', 'Marrakesh', 'Tangier', 'Tetouan', 'Fez', 'Meknes', 'Agadir', 'El Jadida', 'Settat', 'Berrechid', 'Beni Mellal', 'Oujda'];
+
+export const AREAS = [
+  {
+    slug: 'droit-de-la-famille', service: 'Family law',
+    ar: {
+      name: 'قضايا الأسرة', h1: 'محامي قضايا الأسرة بالدار البيضاء',
+      title: 'محامي قضايا الأسرة بالدار البيضاء | طلاق، نفقة، حضانة',
+      desc: 'محامي قضايا الأسرة بالدار البيضاء: الطلاق والتطليق للشقاق، النفقة، الحضانة، ثبوت الزوجية والإرث. متابعة الملفات أمام أقسام قضاء الأسرة بكل مدن المغرب.',
+      intro: 'قضايا الأسرة من أكثر الملفات حساسية، لأنها تمس الأبناء والاستقرار المادي والنفسي للأسرة. نرافقكم أمام أقسام قضاء الأسرة بالدار البيضاء وباقي مدن المملكة، طبقاً لمدونة الأسرة، مع الحرص على الحلول الودية كلما كانت ممكنة وعلى الدفاع الحازم عندما يلزم ذلك.',
+      items: ['التطليق للشقاق والطلاق الاتفاقي والطلاق الرجعي', 'النفقة ومراجعتها وأجرة الحضانة والسكن', 'الحضانة وزيارة المحضون والسفر بالأطفال', 'ثبوت الزوجية والنسب', 'الإرث وقسمة التركات', 'تذييل أحكام الطلاق الأجنبية بالصيغة التنفيذية'],
+      steps: ['لقاء أول لفهم وضعيتكم ودراسة الوثائق', 'شرح الخيارات القانونية والآجال والتكاليف بوضوح', 'إعداد المقال أو الجواب وحضور جلسات الصلح والجلسات', 'تتبع الحكم وتنفيذه، خاصة في النفقة والحضانة'],
+      docs: ['بطاقة التعريف الوطنية', 'عقد الزواج ورسوم ولادة الأبناء', 'ما يثبت الدخل أو التكاليف (أجور، كراء، تمدرس)', 'الأحكام أو الاستدعاءات السابقة إن وجدت'],
+      faq: [
+        ['كم تستغرق مسطرة التطليق للشقاق؟', 'حددت مدونة الأسرة أجلاً لا يتعدى ستة أشهر من تاريخ تقديم الطلب للبت في الشقاق، مع إجراء محاولة الصلح. وقد تختلف المدة عملياً حسب التبليغ وظروف الملف.'],
+        ['هل يمكن مراجعة مبلغ النفقة؟', 'نعم، يمكن طلب الرفع من النفقة أو تخفيضها إذا تغيرت ظروف الملزم بها أو حاجيات المستحق لها، وفق ما ينص عليه القانون.'],
+        ['أنا مقيم خارج المغرب، هل يمكن متابعة ملف الطلاق؟', 'نعم، يمكن متابعة الملف بوكالة مصادق عليها، مع التواصل عن بعد، وحضوركم شخصياً عندما يفرض القانون ذلك كجلسة الصلح.'],
+      ],
+    },
+    fr: {
+      name: 'Droit de la famille', h1: 'Avocat en droit de la famille à Casablanca',
+      title: 'Avocat droit de la famille Casablanca | Divorce, pension, garde',
+      desc: 'Avocat en droit de la famille à Casablanca : divorce, divorce pour discorde (chiqaq), pension alimentaire, garde, reconnaissance du mariage, successions. Dossiers suivis dans tout le Maroc.',
+      intro: 'Les affaires familiales touchent ce qu’il y a de plus personnel : les enfants, le logement, la stabilité financière. Nous vous accompagnons devant les sections de la justice de la famille à Casablanca et dans les autres villes du Royaume, dans le cadre du Code de la famille (Moudawana), en privilégiant l’accord quand il est possible et une défense ferme quand il le faut.',
+      items: ['Divorce pour discorde (chiqaq), divorce par consentement mutuel, répudiation', 'Pension alimentaire et sa révision, frais de garde et de logement', 'Garde des enfants, droit de visite, voyage avec les enfants', 'Reconnaissance du mariage et de la filiation', 'Successions et partage', 'Exequatur des jugements de divorce étrangers'],
+      steps: ['Premier rendez-vous pour comprendre votre situation et lire les pièces', 'Explication claire des options, des délais et des coûts', 'Rédaction de la requête ou des conclusions, audiences et tentative de conciliation', 'Suivi du jugement et de son exécution, notamment pension et garde'],
+      docs: ['Carte nationale d’identité', 'Acte de mariage et actes de naissance des enfants', 'Justificatifs de revenus et de charges (salaires, loyer, scolarité)', 'Jugements ou convocations antérieurs le cas échéant'],
+      faq: [
+        ['Combien de temps dure un divorce pour discorde (chiqaq) ?', 'Le Code de la famille prévoit que le tribunal statue dans un délai maximum de six mois à compter de la demande, après tentative de conciliation. En pratique, la durée dépend aussi des notifications et du dossier.'],
+        ['Peut-on réviser le montant de la pension alimentaire ?', 'Oui, une augmentation ou une réduction peut être demandée si la situation du débiteur ou les besoins du bénéficiaire ont changé.'],
+        ['J’habite à l’étranger, pouvez-vous suivre mon divorce ?', 'Oui, avec une procuration légalisée et des échanges à distance. Votre présence peut être requise pour certaines étapes, comme la conciliation.'],
+      ],
+    },
+  },
+  {
+    slug: 'immobilier', service: 'Real estate law',
+    ar: {
+      name: 'العقار والتحفيظ', h1: 'محامي العقار والتحفيظ العقاري بالدار البيضاء',
+      title: 'محامي العقار بالدار البيضاء | التحفيظ، البيع، الكراء، الإفراغ',
+      desc: 'محامي متخصص في نزاعات العقار بالدار البيضاء: التحفيظ العقاري والتعرضات، عقود البيع والكراء، الإفراغ ونزاعات الملكية. مواكبة قبل الشراء وبعده في كل المغرب.',
+      intro: 'العقار غالباً أهم ما تملكه الأسر والمقاولات، وأي خطأ في العقد أو في الرسم العقاري قد يكلف سنوات من النزاع. نتدخل قبل التوقيع لتأمين المعاملة، وبعده للدفاع عن حقوقكم أمام المحاكم، في إطار مدونة الحقوق العينية ونظام التحفيظ العقاري.',
+      items: ['مراجعة الوضعية القانونية للعقار قبل الشراء', 'مسطرة التحفيظ العقاري والتعرضات', 'نزاعات البيع، الوعد بالبيع والبيع في طور الإنجاز', 'الكراء السكني والتجاري ومراجعة السومة الكرائية', 'الإفراغ والاحتلال بدون سند', 'القسمة ونزاعات الشياع'],
+      steps: ['دراسة الرسم العقاري والعقود والوثائق', 'تحديد المخاطر والحلول قبل أي إجراء', 'الإنذارات والمفاوضة أو رفع الدعوى', 'تنفيذ الحكم وتقييده بالرسم العقاري عند الاقتضاء'],
+      docs: ['شهادة الملكية أو مراجع الرسم العقاري', 'العقود (بيع، وعد بالبيع، كراء)', 'وصولات الأداء والمراسلات', 'الإنذارات أو الأحكام السابقة'],
+      faq: [
+        ['ما الذي يجب التحقق منه قبل شراء عقار؟', 'وضعية الرسم العقاري (الملاك، الرهون، التقييدات)، مطابقة العقار للتصاميم، وصحة الوكالات والتوقيعات. شهادة ملكية حديثة هي نقطة البداية.'],
+        ['هل يمكن الطعن في مطلب التحفيظ؟', 'نعم، عبر التعرض داخل الآجال القانونية، ثم يحال الملف على المحكمة للبت في التعرض إذا لم يقع الصلح.'],
+        ['كيف تتم مسطرة إفراغ مكتري لا يؤدي الكراء؟', 'تبدأ عادة بإنذار بالأداء وفق القانون المنظم للكراء، ثم دعوى الأداء والإفراغ أمام المحكمة المختصة إذا لم يؤد المكتري.'],
+      ],
+    },
+    fr: {
+      name: 'Immobilier et immatriculation', h1: 'Avocat en droit immobilier à Casablanca',
+      title: 'Avocat immobilier Casablanca | Immatriculation, vente, bail, expulsion',
+      desc: 'Avocat en droit immobilier à Casablanca : immatriculation foncière et oppositions, ventes et promesses de vente, baux, expulsions, litiges de propriété. Interventions dans tout le Maroc.',
+      intro: 'L’immobilier est souvent le patrimoine principal d’une famille ou d’une entreprise ; une erreur dans un contrat ou sur le titre foncier peut coûter des années de procédure. Nous intervenons avant la signature pour sécuriser l’opération, et après pour défendre vos droits en justice, dans le cadre du Code des droits réels et du régime de l’immatriculation foncière.',
+      items: ['Vérification juridique du bien avant achat', 'Immatriculation foncière et oppositions', 'Litiges de vente, promesses de vente, VEFA', 'Baux d’habitation et commerciaux, révision du loyer', 'Expulsions et occupation sans droit ni titre', 'Partage et indivision'],
+      steps: ['Étude du titre foncier, des contrats et des pièces', 'Identification des risques et des solutions avant d’agir', 'Mise en demeure, négociation ou action en justice', 'Exécution du jugement et inscription sur le titre si nécessaire'],
+      docs: ['Certificat de propriété ou références du titre foncier', 'Contrats (vente, promesse, bail)', 'Reçus de paiement et correspondances', 'Mises en demeure ou jugements antérieurs'],
+      faq: [
+        ['Que vérifier avant d’acheter un bien ?', 'La situation du titre foncier (propriétaires, hypothèques, inscriptions), la conformité du bien et la validité des procurations et signatures. Un certificat de propriété récent est le point de départ.'],
+        ['Peut-on contester une réquisition d’immatriculation ?', 'Oui, par une opposition dans les délais légaux ; à défaut d’accord, le dossier est transmis au tribunal qui statue sur l’opposition.'],
+        ['Comment expulser un locataire qui ne paie pas ?', 'La procédure commence généralement par une mise en demeure conforme à la loi sur les baux, puis une action en paiement et en expulsion devant le tribunal compétent.'],
+      ],
+    },
+  },
+  {
+    slug: 'droit-du-travail', service: 'Employment law',
+    ar: {
+      name: 'قانون الشغل', h1: 'محامي نزاعات الشغل بالدار البيضاء',
+      title: 'محامي الشغل بالدار البيضاء | الطرد التعسفي، التعويض، حوادث الشغل',
+      desc: 'محامي قانون الشغل بالدار البيضاء للأجراء والمشغلين: الطرد التعسفي والتعويضات، الأجور، حوادث الشغل والأمراض المهنية. متابعة الملفات أمام محاكم المغرب.',
+      intro: 'نزاعات الشغل تحتاج إلى سرعة في التحرك واحترام دقيق للمساطر، لأن مدونة الشغل تحدد آجالاً وشكليات صارمة. نؤازر الأجراء للمطالبة بحقوقهم، ونواكب المشغلين لتدبير العلاقات المهنية وتفادي النزاعات أو الدفاع فيها.',
+      items: ['الطرد التعسفي والتعويض عن الفصل والإخطار والضرر', 'الأجور والساعات الإضافية والعطل', 'حوادث الشغل والأمراض المهنية', 'المسطرة التأديبية ومحاولة الصلح أمام مفتشية الشغل', 'صياغة ومراجعة عقود الشغل للمشغلين'],
+      steps: ['دراسة العقد وبيانات الأجر وظروف إنهاء العلاقة', 'حساب التعويضات المستحقة تقديرياً', 'محاولة الصلح ثم رفع الدعوى عند الاقتضاء', 'تتبع الحكم في المرحلة الابتدائية والاستئنافية والتنفيذ'],
+      docs: ['عقد الشغل أو ما يثبت العلاقة (بيانات الأجر، شهادة العمل)', 'رسالة الطرد أو الإنذارات', 'كشف التصريحات بالضمان الاجتماعي', 'محضر مفتشية الشغل إن وجد'],
+      faq: [
+        ['ما هي التعويضات في حالة الطرد التعسفي؟', 'يمكن أن تشمل التعويض عن الإخطار، والتعويض عن الفصل، والتعويض عن الضرر، إضافة إلى الأجور والعطل غير المؤداة، حسب الأقدمية والأجر وظروف الملف.'],
+        ['هل هناك أجل للمطالبة بحقوقي بعد الطرد؟', 'نعم، القانون يحدد آجالاً للتقادم ولبعض الطعون، لذلك من الأفضل استشارة محام في أقرب وقت بعد إنهاء العقد.'],
+        ['أنا مشغل، كيف أتفادى نزاعاً مع أجير؟', 'باحترام المسطرة التأديبية المنصوص عليها في مدونة الشغل وتوثيق كل مرحلة، وبعقود واضحة. نواكبكم في ذلك قبل اتخاذ القرار.'],
+      ],
+    },
+    fr: {
+      name: 'Droit du travail', h1: 'Avocat en droit du travail à Casablanca',
+      title: 'Avocat droit du travail Casablanca | Licenciement abusif, indemnités',
+      desc: 'Avocat en droit du travail à Casablanca, pour salariés et employeurs : licenciement abusif et indemnités, salaires, accidents du travail. Dossiers suivis devant les tribunaux du Maroc.',
+      intro: 'Un litige du travail demande d’agir vite et de respecter des procédures précises, car le Code du travail fixe des délais et des formes stricts. Nous assistons les salariés pour faire valoir leurs droits, et accompagnons les employeurs pour gérer la relation de travail, prévenir les conflits ou se défendre.',
+      items: ['Licenciement abusif : indemnités de préavis, de licenciement et dommages-intérêts', 'Salaires, heures supplémentaires et congés', 'Accidents du travail et maladies professionnelles', 'Procédure disciplinaire et conciliation devant l’inspection du travail', 'Rédaction et revue des contrats de travail pour les employeurs'],
+      steps: ['Étude du contrat, des bulletins de paie et des circonstances de la rupture', 'Estimation des indemnités dues', 'Tentative de conciliation puis action en justice si nécessaire', 'Suivi en première instance, en appel et jusqu’à l’exécution'],
+      docs: ['Contrat de travail ou preuves de la relation (bulletins de paie, attestation)', 'Lettre de licenciement ou avertissements', 'Relevé des déclarations CNSS', 'PV de l’inspection du travail le cas échéant'],
+      faq: [
+        ['Quelles indemnités en cas de licenciement abusif ?', 'Selon l’ancienneté, le salaire et le dossier : indemnité de préavis, indemnité de licenciement, dommages-intérêts, ainsi que les salaires et congés impayés.'],
+        ['Y a-t-il un délai pour agir après un licenciement ?', 'Oui, la loi prévoit des délais de prescription et de recours. Il vaut mieux consulter un avocat rapidement après la rupture.'],
+        ['Je suis employeur : comment éviter un litige ?', 'En respectant la procédure disciplinaire du Code du travail, en documentant chaque étape et avec des contrats clairs. Nous vous accompagnons avant toute décision.'],
+      ],
+    },
+  },
+  {
+    slug: 'droit-des-affaires', service: 'Business law',
+    ar: {
+      name: 'الأعمال والشركات', h1: 'محامي الأعمال والشركات بالدار البيضاء',
+      title: 'محامي الأعمال والشركات بالدار البيضاء | عقود، شيكات، نزاعات تجارية',
+      desc: 'محامي الأعمال بالدار البيضاء: تأسيس الشركات، صياغة العقود، الأوراق التجارية والشيكات، النزاعات أمام المحاكم التجارية وصعوبات المقاولة.',
+      intro: 'الدار البيضاء هي العاصمة الاقتصادية للمملكة، والمقاولات بها تحتاج إلى محام يفهم واقع السوق بقدر ما يفهم النصوص. نواكب المقاولين والشركات الصغرى والمتوسطة في الحياة اليومية للمقاولة، وندافع عن مصالحها أمام المحاكم التجارية.',
+      items: ['تأسيس الشركات وتعديل أنظمتها الأساسية', 'صياغة ومراجعة العقود التجارية', 'الشيكات والكمبيالات والأوامر بالأداء', 'النزاعات بين الشركاء والمسيرين', 'النزاعات أمام المحاكم التجارية', 'مساطر صعوبات المقاولة'],
+      steps: ['فهم نشاطكم وأهدافكم', 'تقييم المخاطر القانونية والمالية', 'الصياغة أو التفاوض أو التقاضي', 'متابعة مستمرة للمقاولة عند الحاجة'],
+      docs: ['النظام الأساسي والسجل التجاري', 'العقود والفواتير وسندات الطلب', 'الشيكات أو الكمبيالات المعنية', 'المراسلات مع الطرف الآخر'],
+      faq: [
+        ['ماذا أفعل أمام شيك بدون رصيد؟', 'يمكن سلوك المسطرة الجنائية بتقديم شكاية، و/أو المسطرة المدنية لاستخلاص المبلغ، كالأمر بالأداء. نحدد معكم الطريق الأنسب حسب الملف.'],
+        ['أي محكمة تختص في نزاع بين شركتين؟', 'غالباً المحكمة التجارية، حسب طبيعة النزاع وقيمته ومكان المدعى عليه.'],
+        ['هل تواكبون المقاولات بشكل دائم؟', 'نعم، يمكن الاتفاق على مواكبة منتظمة للاستشارة وصياغة العقود وتتبع الملفات.'],
+      ],
+    },
+    fr: {
+      name: 'Affaires et sociétés', h1: 'Avocat d’affaires à Casablanca',
+      title: 'Avocat d’affaires Casablanca | Sociétés, contrats, chèques, contentieux',
+      desc: 'Avocat d’affaires à Casablanca : création de sociétés, contrats commerciaux, chèques et effets de commerce, litiges devant les tribunaux de commerce, difficultés de l’entreprise.',
+      intro: 'Casablanca est la capitale économique du Royaume ; ses entreprises ont besoin d’un avocat qui comprend le terrain autant que les textes. Nous accompagnons entrepreneurs, TPE et PME au quotidien, et défendons leurs intérêts devant les tribunaux de commerce.',
+      items: ['Création de sociétés et modification des statuts', 'Rédaction et revue de contrats commerciaux', 'Chèques, lettres de change et injonctions de payer', 'Litiges entre associés et dirigeants', 'Contentieux devant les tribunaux de commerce', 'Procédures de difficultés de l’entreprise'],
+      steps: ['Comprendre votre activité et vos objectifs', 'Évaluer les risques juridiques et financiers', 'Rédiger, négocier ou plaider', 'Accompagnement continu si besoin'],
+      docs: ['Statuts et registre de commerce', 'Contrats, factures et bons de commande', 'Chèques ou effets concernés', 'Correspondances avec l’autre partie'],
+      faq: [
+        ['Que faire face à un chèque sans provision ?', 'Vous pouvez porter plainte (voie pénale) et/ou agir au civil pour récupérer la somme, par exemple par injonction de payer. Nous choisissons avec vous la voie la plus adaptée.'],
+        ['Quel tribunal pour un litige entre deux sociétés ?', 'Le plus souvent le tribunal de commerce, selon la nature du litige, son montant et le domicile du défendeur.'],
+        ['Proposez-vous un accompagnement régulier ?', 'Oui, un accompagnement régulier (conseil, contrats, suivi des dossiers) peut être convenu.'],
+      ],
+    },
+  },
+  {
+    slug: 'droit-penal', service: 'Criminal defense',
+    ar: {
+      name: 'القضايا الجنائية', h1: 'محامي القضايا الجنائية بالدار البيضاء',
+      title: 'محامي جنائي بالدار البيضاء | الحراسة النظرية، التحقيق، الجلسات',
+      desc: 'محامي القضايا الجنائية والجنحية بالدار البيضاء: المؤازرة خلال الحراسة النظرية، التحقيق، الجلسات، الشكايات والمطالب المدنية للضحايا. تدخل أمام محاكم المملكة.',
+      intro: 'في المادة الجنائية، كل ساعة مهمة، وكل تصريح قد يكون له أثر على مآل الملف. نؤازر المشتبه فيهم والمتهمين في جميع مراحل المسطرة، كما ندافع عن الضحايا ونقدم شكاياتهم ومطالبهم المدنية، مع الاحترام التام للسر المهني.',
+      items: ['الاتصال بالموقوف خلال الحراسة النظرية', 'المؤازرة أمام قاضي التحقيق والنيابة العامة', 'الدفاع أمام غرف الجنح والجنايات', 'طلبات السراح المؤقت', 'الشكايات المباشرة والمطالب المدنية للضحايا', 'الطعون بالاستئناف والنقض'],
+      steps: ['تدخل سريع والاطلاع على الوقائع', 'دراسة المحاضر والأدلة', 'إعداد استراتيجية الدفاع', 'الترافع ومتابعة الطعون'],
+      docs: ['الاستدعاء أو المحضر إن وجد', 'كل وثيقة أو شهادة لها علاقة بالوقائع', 'بطاقة التعريف الوطنية', 'معلومات الاتصال بالأشخاص المعنيين'],
+      faq: [
+        ['متى يمكن للمحامي الاتصال بالموقوف؟', 'يخول قانون المسطرة الجنائية للموقوف الحق في الاتصال بمحام خلال الحراسة النظرية، وفق الشروط والآجال التي يحددها القانون.'],
+        ['أنا ضحية، كيف أقدم شكاية؟', 'يمكن تقديم شكاية إلى النيابة العامة أو شكاية مباشرة في بعض الحالات، مع الانتصاب كطرف مدني للمطالبة بالتعويض.'],
+        ['هل ما أقوله للمحامي سري؟', 'نعم، السر المهني واجب قانوني على المحامي ويشمل كل ما يطلع عليه.'],
+      ],
+    },
+    fr: {
+      name: 'Droit pénal', h1: 'Avocat pénaliste à Casablanca',
+      title: 'Avocat pénaliste Casablanca | Garde à vue, instruction, audiences',
+      desc: 'Avocat en droit pénal à Casablanca : assistance en garde à vue, instruction, audiences correctionnelles et criminelles, plaintes et constitution de partie civile. Interventions dans tout le Maroc.',
+      intro: 'En matière pénale, chaque heure compte et chaque déclaration peut peser sur l’issue du dossier. Nous assistons suspects et prévenus à toutes les étapes de la procédure, et défendons les victimes (plaintes, partie civile), dans le strict respect du secret professionnel.',
+      items: ['Contact avec la personne en garde à vue', 'Assistance devant le juge d’instruction et le parquet', 'Défense devant les chambres correctionnelles et criminelles', 'Demandes de liberté provisoire', 'Plaintes, citations directes et constitution de partie civile', 'Appel et pourvoi en cassation'],
+      steps: ['Intervention rapide et prise de connaissance des faits', 'Étude des procès-verbaux et des preuves', 'Stratégie de défense', 'Plaidoirie et suivi des recours'],
+      docs: ['Convocation ou procès-verbal le cas échéant', 'Tout document ou témoignage lié aux faits', 'Carte nationale d’identité', 'Coordonnées des personnes concernées'],
+      faq: [
+        ['Quand l’avocat peut-il voir une personne en garde à vue ?', 'Le Code de procédure pénale reconnaît le droit de contacter un avocat pendant la garde à vue, dans les conditions et délais fixés par la loi.'],
+        ['Je suis victime, comment porter plainte ?', 'Par une plainte auprès du parquet ou, dans certains cas, une citation directe, en vous constituant partie civile pour obtenir réparation.'],
+        ['Ce que je dis à mon avocat est-il confidentiel ?', 'Oui, le secret professionnel est une obligation légale de l’avocat.'],
+      ],
+    },
+  },
+  {
+    slug: 'recouvrement-de-creances', service: 'Debt recovery',
+    ar: {
+      name: 'استخلاص الديون', h1: 'محامي استخلاص الديون بالدار البيضاء',
+      title: 'استخلاص الديون بالدار البيضاء | إنذار، أمر بالأداء، حجز، تنفيذ',
+      desc: 'محامي استخلاص الديون بالدار البيضاء للأفراد والمقاولات: الإنذار، الأمر بالأداء، الحجز، تنفيذ الأحكام والشيكات بدون رصيد، في جميع مدن المغرب.',
+      intro: 'دين غير مؤدى يعني خسارة مالية وضغطاً على السيولة. نبدأ بالطرق الودية الفعالة، ثم نلجأ إلى المساطر القضائية السريعة كالأمر بالأداء والحجز، ونتابع التنفيذ حتى استخلاص المبلغ.',
+      items: ['الإنذارات والمفاوضة الودية', 'الأمر بالأداء', 'الحجز التحفظي والحجز لدى الغير', 'دعاوى الأداء', 'تنفيذ الأحكام', 'الشيكات والكمبيالات غير المؤداة'],
+      steps: ['تقييم الدين ووسائل الإثبات', 'إنذار ومحاولة ودية', 'المسطرة القضائية المناسبة', 'التنفيذ وتتبع الاستخلاص'],
+      docs: ['الفواتير أو العقد أو الاعتراف بالدين', 'الشيكات أو الكمبيالات', 'المراسلات', 'معلومات عن المدين (العنوان، السجل التجاري)'],
+      faq: [
+        ['ما هو الأمر بالأداء؟', 'مسطرة سريعة تسمح بالحصول على أمر قضائي بالأداء لدين ثابت بسند، دون جلسات مطولة، مع إمكانية الطعن من طرف المدين.'],
+        ['هل يمكن حجز أموال المدين قبل الحكم؟', 'نعم، في حالات معينة يمكن طلب حجز تحفظي لضمان الدين إلى حين البت في الموضوع.'],
+        ['هل تشتغلون مع المقاولات على عدة ملفات؟', 'نعم، يمكن معالجة محفظة ديون مع تقارير منتظمة حول تقدم كل ملف.'],
+      ],
+    },
+    fr: {
+      name: 'Recouvrement de créances', h1: 'Avocat en recouvrement de créances à Casablanca',
+      title: 'Recouvrement de créances Casablanca | Mise en demeure, injonction, saisie',
+      desc: 'Avocat en recouvrement de créances à Casablanca, particuliers et entreprises : mise en demeure, injonction de payer, saisies, exécution des jugements, chèques impayés, partout au Maroc.',
+      intro: 'Une créance impayée, c’est une perte et une pression sur la trésorerie. Nous commençons par un recouvrement amiable efficace, puis engageons les procédures rapides (injonction de payer, saisies) et suivons l’exécution jusqu’au paiement.',
+      items: ['Mises en demeure et négociation amiable', 'Injonction de payer', 'Saisie conservatoire et saisie-arrêt', 'Actions en paiement', 'Exécution des jugements', 'Chèques et effets impayés'],
+      steps: ['Évaluation de la créance et des preuves', 'Mise en demeure et tentative amiable', 'Procédure judiciaire adaptée', 'Exécution et suivi du recouvrement'],
+      docs: ['Factures, contrat ou reconnaissance de dette', 'Chèques ou lettres de change', 'Correspondances', 'Informations sur le débiteur (adresse, RC)'],
+      faq: [
+        ['Qu’est-ce que l’injonction de payer ?', 'Une procédure rapide permettant d’obtenir une ordonnance de paiement pour une créance fondée sur un titre, sans longues audiences ; le débiteur peut former un recours.'],
+        ['Peut-on saisir les biens du débiteur avant le jugement ?', 'Oui, dans certains cas une saisie conservatoire peut être demandée pour garantir la créance.'],
+        ['Traitez-vous des portefeuilles de créances ?', 'Oui, avec un reporting régulier sur l’avancement de chaque dossier.'],
+      ],
+    },
+  },
+  {
+    slug: 'contentieux-administratif', service: 'Administrative law',
+    ar: {
+      name: 'القضايا الإدارية', h1: 'محامي القضايا الإدارية بالدار البيضاء',
+      title: 'محامي القضاء الإداري بالدار البيضاء | الإلغاء، نزع الملكية، التعويض',
+      desc: 'محامي المنازعات الإدارية بالدار البيضاء: دعاوى الإلغاء، نزع الملكية والتعويض، المسؤولية الإدارية ونزاعات الصفقات والوظيفة العمومية أمام المحاكم الإدارية.',
+      intro: 'النزاع مع الإدارة أو الجماعة الترابية يخضع لقواعد ومساطر خاصة وآجال قصيرة. نساعدكم على الطعن في القرارات غير المشروعة والمطالبة بالتعويض أمام المحاكم الإدارية.',
+      items: ['دعاوى الإلغاء للشطط في استعمال السلطة', 'نزع الملكية والتعويض عنه والاعتداء المادي', 'المسؤولية الإدارية والتعويض', 'نزاعات الوظيفة العمومية', 'الصفقات العمومية والضرائب'],
+      steps: ['دراسة القرار وتاريخ التبليغ', 'التظلم الإداري عند الاقتضاء', 'رفع الدعوى داخل الأجل', 'التتبع إلى التنفيذ'],
+      docs: ['القرار الإداري المطعون فيه وتاريخ تبليغه', 'المراسلات مع الإدارة', 'الوثائق المثبتة للضرر', 'الرسم العقاري في حالة نزع الملكية'],
+      faq: [
+        ['ما هو أجل الطعن في قرار إداري؟', 'الأجل قصير: ستون يوماً كقاعدة عامة من تاريخ النشر أو التبليغ، لذلك يجب التحرك بسرعة.'],
+        ['نزعت مني أرض بدون تعويض، ماذا أفعل؟', 'يمكن المطالبة بالتعويض أمام المحكمة الإدارية، سواء في إطار مسطرة نزع الملكية أو في حالة الاعتداء المادي.'],
+        ['هل يجب تقديم تظلم قبل الدعوى؟', 'ليس دائماً، لكنه قد يكون مفيداً ويؤثر على الآجال. نحدد ذلك حسب ملفكم.'],
+      ],
+    },
+    fr: {
+      name: 'Contentieux administratif', h1: 'Avocat en droit administratif à Casablanca',
+      title: 'Avocat droit administratif Casablanca | Recours, expropriation',
+      desc: 'Avocat en contentieux administratif à Casablanca : recours pour excès de pouvoir, expropriation et indemnisation, responsabilité administrative, fonction publique, devant les tribunaux administratifs.',
+      intro: 'Un litige avec l’administration ou une collectivité obéit à des règles et des délais propres, souvent courts. Nous vous aidons à contester les décisions illégales et à obtenir réparation devant les tribunaux administratifs.',
+      items: ['Recours pour excès de pouvoir', 'Expropriation, indemnisation et voie de fait', 'Responsabilité administrative et indemnisation', 'Litiges de la fonction publique', 'Marchés publics et fiscalité'],
+      steps: ['Étude de la décision et de sa date de notification', 'Recours gracieux si utile', 'Saisine du tribunal dans le délai', 'Suivi jusqu’à l’exécution'],
+      docs: ['Décision contestée et date de notification', 'Correspondances avec l’administration', 'Preuves du préjudice', 'Titre foncier en cas d’expropriation'],
+      faq: [
+        ['Quel délai pour attaquer une décision administrative ?', 'En règle générale soixante jours à compter de la publication ou de la notification : il faut agir vite.'],
+        ['Mon terrain a été pris sans indemnité, que faire ?', 'Une indemnisation peut être demandée devant le tribunal administratif, dans le cadre de l’expropriation ou en cas de voie de fait.'],
+        ['Faut-il un recours gracieux avant le tribunal ?', 'Pas toujours, mais il peut être utile et a un effet sur les délais. Nous le déterminons selon votre dossier.'],
+      ],
+    },
+  },
+  {
+    slug: 'marocains-du-monde', service: 'Legal services for Moroccans abroad',
+    ar: {
+      name: 'مغاربة العالم', h1: 'محامي مغاربة العالم بالدار البيضاء',
+      title: 'محامي لمغاربة العالم | متابعة ملفاتكم بالمغرب عن بعد',
+      desc: 'محامي بالدار البيضاء لمغاربة العالم: متابعة الملفات بالمغرب عن بعد، الوكالات، الإرث والعقار، الطلاق، تذييل الأحكام الأجنبية بالصيغة التنفيذية، في كل مدن المملكة.',
+      intro: 'تعيشون في فرنسا أو بلجيكا أو إسبانيا أو إيطاليا أو كندا أو الخليج ولديكم ملف بالمغرب؟ نتابع ملفاتكم أمام المحاكم المغربية دون أن تضطروا للسفر في كل مرحلة، مع تواصل منتظم بالعربية أو بالفرنسية.',
+      items: ['تحرير الوكالات وشرح طريقة المصادقة عليها بالقنصلية', 'الإرث وتصفية التركات بالمغرب', 'العقار: البيع والشراء والنزاعات والتحفيظ', 'الطلاق وقضايا الأسرة', 'تذييل الأحكام الأجنبية بالصيغة التنفيذية', 'متابعة الملفات بكل مدن المغرب'],
+      steps: ['موعد أول عبر مكالمة فيديو', 'إرسال الوثائق إلكترونياً', 'وكالة مصادق عليها', 'متابعة الملف وإخباركم بكل جديد'],
+      docs: ['جواز السفر أو بطاقة التعريف', 'الأحكام أو العقود الأجنبية مع ترجمتها عند الحاجة', 'رسوم الإرث أو الرسوم العقارية', 'وكالة مصادق عليها'],
+      faq: [
+        ['هل يجب أن أحضر إلى المغرب؟', 'ليس في أغلب المراحل. الوكالة المصادق عليها تكفي غالباً، إلا في الحالات التي يفرض فيها القانون الحضور الشخصي.'],
+        ['كيف أحصل على وكالة من الخارج؟', 'تُوقع لدى القنصلية المغربية أو بالمصادقة على الإمضاء حسب البلد. نرسل لكم النموذج المناسب.'],
+        ['هل حكم الطلاق الأجنبي صالح بالمغرب؟', 'يجب تذييله بالصيغة التنفيذية أمام المحكمة المغربية المختصة ليُنتج آثاره، وفق الشروط القانونية.'],
+      ],
+    },
+    fr: {
+      name: 'Marocains du monde', h1: 'Avocat pour les Marocains du monde',
+      title: 'Avocat pour MRE au Maroc | Dossiers suivis à distance depuis Casablanca',
+      desc: 'Avocat à Casablanca pour les Marocains résidant à l’étranger : dossiers suivis à distance, procurations, successions et immobilier, divorce, exequatur des jugements étrangers, dans tout le Maroc.',
+      intro: 'Vous vivez en France, en Belgique, en Espagne, en Italie, au Canada ou dans le Golfe et avez une affaire au Maroc ? Nous suivons votre dossier devant les juridictions marocaines sans que vous ayez à vous déplacer à chaque étape, avec des nouvelles régulières en français ou en arabe.',
+      items: ['Rédaction des procurations et explication de la légalisation au consulat', 'Successions et liquidation au Maroc', 'Immobilier : achat, vente, litiges, immatriculation', 'Divorce et droit de la famille', 'Exequatur des jugements étrangers', 'Suivi des dossiers dans toutes les villes du Maroc'],
+      steps: ['Premier rendez-vous en visioconférence', 'Envoi des pièces par voie électronique', 'Procuration légalisée', 'Suivi du dossier et compte rendu à chaque étape'],
+      docs: ['Passeport ou CNIE', 'Jugements ou contrats étrangers, traduits si nécessaire', 'Actes d’hérédité ou titres fonciers', 'Procuration légalisée'],
+      faq: [
+        ['Dois-je venir au Maroc ?', 'Pas pour la plupart des étapes : une procuration légalisée suffit souvent, sauf lorsque la loi exige une comparution personnelle.'],
+        ['Comment faire une procuration depuis l’étranger ?', 'Elle se signe au consulat du Maroc ou par légalisation de signature selon le pays. Nous vous envoyons le modèle adapté.'],
+        ['Mon jugement de divorce étranger est-il valable au Maroc ?', 'Il doit recevoir l’exequatur du tribunal marocain compétent pour produire ses effets, sous conditions légales.'],
+      ],
+    },
+  },
+];
+
+export const MAROC = {
+  ar: {
+    h1: 'محامٍ لملفاتكم في جميع مدن المغرب',
+    title: 'محامي بالمغرب | الدار البيضاء، الرباط، مراكش، طنجة، فاس، أكادير',
+    desc: 'مكتب الأستاذ الخليفي عبد الكريم بالدار البيضاء يتابع ملفاتكم أمام محاكم الرباط ومراكش وطنجة وفاس وأكادير وباقي مدن المغرب، مع مواعيد عن بعد ووكالات مصادق عليها.',
+    intro: 'يوجد مكتبنا بالدار البيضاء، لكن موكلينا يأتون من مختلف جهات المملكة ومن خارجها. يمكن للمحامي المسجل بهيئة الدار البيضاء أن يترافع أمام محاكم المملكة، لذلك نتابع ملفاتكم حيث توجد المحكمة المختصة، دون أن تضطروا لتغيير محاميكم.',
+    how: ['موعد أول بالمكتب بالدار البيضاء أو عبر مكالمة فيديو', 'إرسال الوثائق عبر واتساب أو البريد الإلكتروني', 'حضور الجلسات أمام المحكمة المختصة بمدينتكم', 'إخباركم بكل مستجد بعد كل جلسة'],
+    regions: [
+      ['الدار البيضاء - سطات', 'الدار البيضاء، المحمدية، الجديدة، سطات، برشيد. هنا يوجد مكتبنا، وفيها أكبر عدد من المحاكم الابتدائية والتجارية والإدارية ومحكمة الاستئناف.'],
+      ['الرباط - سلا - القنيطرة', 'الرباط، سلا، تمارة، القنيطرة. على بعد أقل من ساعة ونصف من المكتب، ونتابع فيها الملفات المدنية والإدارية والتجارية.'],
+      ['مراكش - آسفي', 'مراكش وضواحيها، خاصة في ملفات العقار والأسرة والنزاعات التجارية المرتبطة بالسياحة.'],
+      ['طنجة - تطوان', 'طنجة وتطوان، ولا سيما ملفات المقاولات والشغل والعقار ومغاربة العالم.'],
+      ['فاس - مكناس', 'فاس ومكناس، في قضايا الأسرة والعقار والقضايا الجنائية.'],
+      ['سوس - ماسة وباقي الجهات', 'أكادير، بني ملال، وجدة وغيرها: نحدد معكم في كل ملف طريقة المتابعة الأنسب.'],
+    ],
+  },
+  fr: {
+    h1: 'Un avocat pour vos dossiers dans tout le Maroc',
+    title: 'Avocat au Maroc | Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir',
+    desc: 'Le cabinet de Maître Elkhalifi Abdelkrim, à Casablanca, suit vos dossiers devant les tribunaux de Rabat, Marrakech, Tanger, Fès, Agadir et des autres villes du Maroc, avec rendez-vous à distance.',
+    intro: 'Notre cabinet est à Casablanca, mais nos clients viennent de toutes les régions du Royaume et de l’étranger. Un avocat inscrit au Barreau de Casablanca peut plaider devant les juridictions du Royaume : nous suivons donc votre dossier là où se trouve le tribunal compétent, sans que vous ayez à changer d’avocat.',
+    how: ['Premier rendez-vous au cabinet à Casablanca ou en visioconférence', 'Envoi des pièces par WhatsApp ou e-mail', 'Présence aux audiences devant le tribunal compétent de votre ville', 'Compte rendu après chaque audience'],
+    regions: [
+      ['Casablanca - Settat', 'Casablanca, Mohammedia, El Jadida, Settat, Berrechid. C’est ici que se trouve le cabinet, et la région qui concentre le plus de juridictions (première instance, commerce, administratif, cour d’appel).'],
+      ['Rabat - Salé - Kénitra', 'Rabat, Salé, Témara, Kénitra : à moins d’une heure et demie du cabinet, pour les dossiers civils, administratifs et commerciaux.'],
+      ['Marrakech - Safi', 'Marrakech et sa région, notamment en immobilier, famille et litiges commerciaux liés au tourisme.'],
+      ['Tanger - Tétouan', 'Tanger et Tétouan, en particulier pour les entreprises, le droit du travail, l’immobilier et les Marocains du monde.'],
+      ['Fès - Meknès', 'Fès et Meknès, en droit de la famille, immobilier et pénal.'],
+      ['Souss-Massa et autres régions', 'Agadir, Béni Mellal, Oujda et ailleurs : nous définissons avec vous, dossier par dossier, le meilleur mode de suivi.'],
+    ],
+  },
+};

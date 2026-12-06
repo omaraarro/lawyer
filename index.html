@@ -6,25 +6,32 @@
 /* Language: saved choice (cookie) first, then the phone/browser language. Crawlers are never redirected. */
 (function(){try{try{if(!sessionStorage.getItem('r0'))sessionStorage.setItem('r0',JSON.stringify([document.referrer,location.search]))}catch(e){}var here=document.documentElement.lang,m=document.cookie.match(/(?:^|; )lang=(ar|fr)/),want=m&&m[1];
 if(!want&&!/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)){var l=navigator.languages||[navigator.language||''];for(var i=0;i<l.length;i++){var c=(l[i]||'').slice(0,2).toLowerCase();if(c==='ar'||c==='fr'){want=c;break}}}
-if(want&&want!==here){location.replace((want==='fr'?'fr.html':'./')+location.hash);return}
+if(want&&want!==here){location.replace((want==='fr'?'/fr':'/')+location.search+location.hash);return}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');if(a)document.cookie='lang='+a.getAttribute('hreflang')+'; Max-Age=31536000; Path=/; SameSite=Lax'})}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الأستاذ الخليفي عبد الكريم | محامٍ</title>
-<meta name="description" content="مكتب الأستاذ الخليفي عبد الكريم، محامٍ بهيئة المحامين. قضايا الأسرة، الشغل، العقار، الأعمال والقضايا الجنائية. حجز موعد بالمكتب أو عبر واتساب.">
+<title>محامي بالدار البيضاء | الأستاذ الخليفي عبد الكريم</title>
+<meta name="description" content="الأستاذ الخليفي عبد الكريم، محامٍ بهيئة الدار البيضاء: قضايا الأسرة والطلاق، العقار، الشغل، الأعمال، القضايا الجنائية واستخلاص الديون. نتابع ملفاتكم في الرباط ومراكش وطنجة وكل المغرب.">
 <meta name="theme-color" content="#163a74">
 <link rel="canonical" href="https://elkhalifiabdelkrim.com/">
 <link rel="alternate" hreflang="ar" href="https://elkhalifiabdelkrim.com/">
-<link rel="alternate" hreflang="fr" href="https://elkhalifiabdelkrim.com/fr.html">
+<link rel="alternate" hreflang="fr" href="https://elkhalifiabdelkrim.com/fr">
+<link rel="alternate" hreflang="x-default" href="https://elkhalifiabdelkrim.com/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="الأستاذ الخليفي عبد الكريم | محامٍ">
-<meta property="og:description" content="مكتب محاماة: الاستماع، الدراسة الدقيقة للملف، والدفاع عن حقوقكم أمام المحاكم.">
+<meta property="og:url" content="https://elkhalifiabdelkrim.com/">
+<meta property="og:site_name" content="الأستاذ الخليفي عبد الكريم">
+<meta property="og:image" content="https://elkhalifiabdelkrim.com/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="محامي بالدار البيضاء | الأستاذ الخليفي عبد الكريم">
+<meta property="og:description" content="الأستاذ الخليفي عبد الكريم، محامٍ بهيئة الدار البيضاء: قضايا الأسرة والطلاق، العقار، الشغل، الأعمال، القضايا الجنائية واستخلاص الديون. نتابع ملفاتكم في الرباط ومراكش وطنجة وكل المغرب.">
 <meta property="og:locale" content="ar_MA">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23163a74'/%3E%3Cpath d='M20 8l3.5 8.5L32 20l-8.5 3.5L20 32l-3.5-8.5L8 20l8.5-3.5z' fill='%23e9dcc4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Attorney","name":"الأستاذ الخليفي عبد الكريم","url":"https://elkhalifiabdelkrim.com/","telephone":"+212663417473","email":"abdelkrim.elkhalifi@gmail.com","address":{"@type":"PostalAddress","postalCode":"20600","addressLocality":"الدار البيضاء","addressCountry":"MA"},"availableLanguage":["ar","fr"],"geo":{"@type":"GeoCoordinates","latitude":33.6033131,"longitude":-7.5163551},"hasMap":"https://maps.app.goo.gl/TBDZTzGZH8xp4rPT7","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"19:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"09:00","closes":"18:00"}]}</script>
 </head>
 <body>
@@ -63,7 +70,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
    <a href="#faq">أسئلة شائعة</a>
    <a href="#contact">اتصل بنا</a>
   </nav>
-  <a class="lang" href="fr.html" hreflang="fr" lang="fr">FR</a>
+  <a class="lang" href="/fr" hreflang="fr" lang="fr">FR</a>
   <a class="btn btn-main" href="#contact">حجز موعد</a>
   <button class="menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="فتح القائمة"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
  </div>
@@ -75,7 +82,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
  <div class="wrap">
   <div>
    <span class="kicker">مكتب محاماة · الدار البيضاء</span>
-   <h1>إلى جانبكم في كل مرحلة من مراحل قضيتكم</h1>
+   <h1>محامٍ بالدار البيضاء، إلى جانبكم في كل مرحلة من قضيتكم</h1>
    <p class="lead">الأستاذ الخليفي عبد الكريم، محامٍ مسجل بهيئة المحامين بالدار البيضاء. نستمع إليكم، ندرس ملفكم بدقة، ونشرح لكم حقوقكم وخياراتكم بلغة واضحة قبل أي إجراء.</p>
    <div class="cta">
     <a class="btn btn-main" href="#contact">حجز موعد بالمكتب</a>
@@ -114,15 +121,24 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
    <p class="lead">نؤازر الأفراد والمقاولات أمام مختلف محاكم المملكة، ونقدم الاستشارة للموكلين في ملفاتهم الخاصة.</p>
   </div>
   <div class="areas">
-   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M3 20c0-3.5 2.2-6 5-6s5 2.5 5 6M11 20c0-3.5 2.2-6 5-6s5 2.5 5 6"/></svg></div><h3>قضايا الأسرة</h3><p>مدونة الأسرة وكل ما يتعلق بالعلاقات العائلية.</p><ul><li>الطلاق والتطليق للشقاق</li><li>النفقة والحضانة وزيارة المحضون</li><li>ثبوت الزوجية والإرث</li></ul></article>
-   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg></div><h3>العقار والتحفيظ</h3><p>حماية الملكية العقارية قبل البيع وبعده.</p><ul><li>التحفيظ العقاري والتعرضات</li><li>عقود البيع والكراء</li><li>الإفراغ ونزاعات الملكية</li></ul></article>
-   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/></svg></div><h3>قانون الشغل</h3><p>نزاعات الأجراء والمشغلين.</p><ul><li>الطرد التعسفي والتعويض</li><li>حوادث الشغل</li><li>نزاعات الأجور</li></ul></article>
-   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l5-3v14M9 20V4l11 4v12M13 10h3M13 14h3M3 20h18"/></svg></div><h3>الأعمال والشركات</h3><p>مرافقة المقاولات في الحياة اليومية والنزاعات.</p><ul><li>تأسيس الشركات والعقود</li><li>الأوراق التجارية والشيكات</li><li>صعوبات المقاولة</li></ul></article>
-   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>القضايا الجنائية</h3><p>الدفاع في جميع مراحل المسطرة.</p><ul><li>المؤازرة أمام الشرطة القضائية</li><li>التحقيق والجلسات</li><li>الشكايات والمطالب المدنية</li></ul></article>
-   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9v6M17 9v6"/></svg></div><h3>استخلاص الديون</h3><p>تحصيل المستحقات بالطرق الودية والقضائية.</p><ul><li>الإنذارات والأوامر بالأداء</li><li>الحجوز</li><li>تنفيذ الأحكام</li></ul></article>
-   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6z"/></svg></div><h3>القضايا الإدارية</h3><p>المنازعات مع الإدارات والجماعات.</p><ul><li>دعاوى الإلغاء</li><li>نزع الملكية والتعويض</li><li>المسؤولية الإدارية</li></ul></article>
-   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></svg></div><h3>مغاربة العالم</h3><p>متابعة ملفات المغاربة المقيمين بالخارج.</p><ul><li>الوكالات والمصادقة</li><li>الإرث والعقار بالمغرب</li><li>تذييل الأحكام الأجنبية بالصيغة التنفيذية</li></ul></article>
+   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M3 20c0-3.5 2.2-6 5-6s5 2.5 5 6M11 20c0-3.5 2.2-6 5-6s5 2.5 5 6"/></svg></div><h3><a href="/avocat-casablanca/droit-de-la-famille">قضايا الأسرة</a></h3><p>مدونة الأسرة وكل ما يتعلق بالعلاقات العائلية.</p><ul><li>الطلاق والتطليق للشقاق</li><li>النفقة والحضانة وزيارة المحضون</li><li>ثبوت الزوجية والإرث</li></ul><a class="more" href="/avocat-casablanca/droit-de-la-famille">التفاصيل</a></article>
+   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg></div><h3><a href="/avocat-casablanca/immobilier">العقار والتحفيظ</a></h3><p>حماية الملكية العقارية قبل البيع وبعده.</p><ul><li>التحفيظ العقاري والتعرضات</li><li>عقود البيع والكراء</li><li>الإفراغ ونزاعات الملكية</li></ul><a class="more" href="/avocat-casablanca/immobilier">التفاصيل</a></article>
+   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/></svg></div><h3><a href="/avocat-casablanca/droit-du-travail">قانون الشغل</a></h3><p>نزاعات الأجراء والمشغلين.</p><ul><li>الطرد التعسفي والتعويض</li><li>حوادث الشغل</li><li>نزاعات الأجور</li></ul><a class="more" href="/avocat-casablanca/droit-du-travail">التفاصيل</a></article>
+   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l5-3v14M9 20V4l11 4v12M13 10h3M13 14h3M3 20h18"/></svg></div><h3><a href="/avocat-casablanca/droit-des-affaires">الأعمال والشركات</a></h3><p>مرافقة المقاولات في الحياة اليومية والنزاعات.</p><ul><li>تأسيس الشركات والعقود</li><li>الأوراق التجارية والشيكات</li><li>صعوبات المقاولة</li></ul><a class="more" href="/avocat-casablanca/droit-des-affaires">التفاصيل</a></article>
+   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3><a href="/avocat-casablanca/droit-penal">القضايا الجنائية</a></h3><p>الدفاع في جميع مراحل المسطرة.</p><ul><li>المؤازرة أمام الشرطة القضائية</li><li>التحقيق والجلسات</li><li>الشكايات والمطالب المدنية</li></ul><a class="more" href="/avocat-casablanca/droit-penal">التفاصيل</a></article>
+   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9v6M17 9v6"/></svg></div><h3><a href="/avocat-casablanca/recouvrement-de-creances">استخلاص الديون</a></h3><p>تحصيل المستحقات بالطرق الودية والقضائية.</p><ul><li>الإنذارات والأوامر بالأداء</li><li>الحجوز</li><li>تنفيذ الأحكام</li></ul><a class="more" href="/avocat-casablanca/recouvrement-de-creances">التفاصيل</a></article>
+   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6z"/></svg></div><h3><a href="/avocat-casablanca/contentieux-administratif">القضايا الإدارية</a></h3><p>المنازعات مع الإدارات والجماعات.</p><ul><li>دعاوى الإلغاء</li><li>نزع الملكية والتعويض</li><li>المسؤولية الإدارية</li></ul><a class="more" href="/avocat-casablanca/contentieux-administratif">التفاصيل</a></article>
+   <article class="area"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></svg></div><h3><a href="/avocat-casablanca/marocains-du-monde">مغاربة العالم</a></h3><p>متابعة ملفات المغاربة المقيمين بالخارج.</p><ul><li>الوكالات والمصادقة</li><li>الإرث والعقار بالمغرب</li><li>تذييل الأحكام الأجنبية بالصيغة التنفيذية</li></ul><a class="more" href="/avocat-casablanca/marocains-du-monde">التفاصيل</a></article>
   </div>
+ </div>
+</section>
+
+<section class="band cities-band" aria-labelledby="cities-t">
+ <div class="wrap">
+  <div class="head"><span class="eyebrow">في كل المغرب</span><h2 id="cities-t">مكتب بالدار البيضاء، وملفاتكم في جميع مدن المملكة</h2>
+  <p class="lead">نستقبلكم بالمكتب أو عبر مكالمة فيديو، ونتابع ملفاتكم أمام المحاكم المختصة في مدنكم.</p></div>
+  <div class="chips"><span class="chip">الدار البيضاء</span><span class="chip">المحمدية</span><span class="chip">الرباط</span><span class="chip">سلا</span><span class="chip">القنيطرة</span><span class="chip">مراكش</span><span class="chip">طنجة</span><span class="chip">تطوان</span><span class="chip">فاس</span><span class="chip">مكناس</span><span class="chip">أكادير</span><span class="chip">الجديدة</span><span class="chip">سطات</span><span class="chip">برشيد</span><span class="chip">بني ملال</span><span class="chip">وجدة</span></div>
+  <p class="cta"><a class="btn btn-ghost" href="/avocat-maroc">كيف نتابع ملفاتكم خارج الدار البيضاء</a></p>
  </div>
 </section>
 
@@ -258,7 +274,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
  <div class="wrap">
   <div><h3>الأستاذ الخليفي عبد الكريم</h3><p>محامٍ بهيئة المحامين بالدار البيضاء</p></div>
   <div><h3>الموقع</h3><ul><li><a href="#areas">مجالات الممارسة</a></li><li><a href="#about">المكتب</a></li><li><a href="#articles">مقالات</a></li><li><a href="#contact">اتصل بنا</a></li></ul></div>
-  <div><h3>تواصل</h3><ul><li dir="ltr" style="text-align:right">06 63 41 74 73</li><li>abdelkrim.elkhalifi@gmail.com</li><li><a href="fr.html" hreflang="fr" lang="fr">Version française</a></li></ul></div>
+  <div><h3>تواصل</h3><ul><li dir="ltr" style="text-align:right">06 63 41 74 73</li><li>abdelkrim.elkhalifi@gmail.com</li><li><a href="/fr" hreflang="fr" lang="fr">Version française</a></li></ul></div>
   <p class="legal">هذا الموقع للتعريف بالمكتب ومجالات عمله، ولا يشكل إشهاراً ولا استشارة قانونية. المعلومات المنشورة عامة ولا تعوض دراسة ملفكم من طرف محامٍ. © <span id="y">2026</span></p>
  </div>
 </footer>

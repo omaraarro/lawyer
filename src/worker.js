@@ -4,6 +4,8 @@
 // - Admin API for the dashboard (/admin): password login, create/edit/publish articles.
 // Admin login: username ADMIN_USER + PBKDF2 hash ADMIN_HASH (wrangler.jsonc vars); password changeable from the dashboard.
 
+import { AREAS, MAROC, CITIES, CITIES_EN } from './content.js';
+
 const SITE = 'https://elkhalifiabdelkrim.com';
 const COOKIE = 'adm';
 const SESSION_DAYS = 7;
@@ -17,7 +19,7 @@ const T = {
         note: 'هذا المقال للتوعية العامة ولا يشكل استشارة قانونية. لكل ملف خصوصياته التي تتطلب دراسة الوثائق مع محامٍ.',
         empty: 'لا توجد مقالات منشورة بعد.', back: 'كل المقالات', list: '/articles', other: '/articles/fr', otherTxt: 'Articles en français' },
   fr: { articles: 'Articles', all: 'Tous les articles', lead: 'Le droit marocain expliqué simplement. Ces articles ne remplacent pas l\u2019étude de votre dossier.',
-        by: 'Maître Elkhalifi Abdelkrim', read: 'Lecture :', min: 'min', book: 'Prendre rendez-vous', home: '/fr.html',
+        by: 'Maître Elkhalifi Abdelkrim', read: 'Lecture :', min: 'min', book: 'Prendre rendez-vous', home: '/fr',
         note: 'Cet article est une information générale et ne constitue pas une consultation juridique. Chaque dossier a ses particularités.',
         empty: 'Aucun article publié pour le moment.', back: 'Tous les articles', list: '/articles/fr', other: '/articles', otherTxt: 'مقالات بالعربية' },
 };
@@ -227,7 +229,7 @@ async function recordHit(req, env, bodyText) {
   let path = String(b.p || '').slice(0, 60);
   if (path === '/index.html') path = '/'; if (path === '/fr.html') path = '/fr';
   path = path.replace(/\/$/, '') || '/';
-  if (!/^\/(fr|articles(\/fr|\/\d+)?)?$/.test(path)) return;
+  if (!/^\/(fr|articles(\/fr|\/\d+)?|(fr\/)?avocat-maroc|(fr\/)?avocat-casablanca\/[a-z-]+)?$/.test(path)) return;
   const day = today(), reload = b.t === 'reload';
   const vid = await visitorId(env, req);
   await env.DB.batch([
@@ -243,11 +245,17 @@ async function shell(env, req, lang) {
        .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
        .replace(/<link rel="alternate" hreflang[^>]*>\n/g, '')
        .replace(/(<a [^>]*?)href="#(?!main")/g, `$1href="${T[lang].home}#`)
-       .replace(/href="\.\/"/g, 'href="/"').replace(/href="fr\.html"/g, 'href="/fr.html"')
+       .replace(/href="\.\/"/g, 'href="/"').replace(/href="(\/)?fr(\.html)?"/g, 'href="/fr"')
        .replace(/(src|srcset|href)="(img|styles)/g, '$1="/$2').replace(/, img\//g, ', /img/');
   return applySettings(t, lang, await getSettings(env));
 }
-function fill(t, { title, desc, canonical, main, extraHead = '' }) {
+function fill(t, { title, desc, canonical, main, extraHead = '', alt }) {
+  if (alt) {
+    // header/footer language links point to the same page in the other language
+    t = t.replace(/(<a [^>]*?)href="[^"]*"([^>]*hreflang="(ar|fr)")/g, (m, a, b) => `${a}href="${alt.other}"${b}`);
+    extraHead += `<link rel="alternate" hreflang="${alt.lang}" href="${canonical}"><link rel="alternate" hreflang="${alt.lang === 'ar' ? 'fr' : 'ar'}" href="${SITE}${alt.other}"><link rel="alternate" hreflang="x-default" href="${alt.lang === 'ar' ? canonical : SITE + alt.other}">`;
+  }
+  t = t.replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${canonical}">`);
   return t.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`)
     .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${canonical}">${extraHead}`)
@@ -263,12 +271,37 @@ async function latest(env, lang, n) {
   const r = await env.DB.prepare(`SELECT id,lang,title,category,excerpt,body,published_at FROM articles WHERE status='published' AND lang=? AND published_at<=? ORDER BY published_at DESC, id DESC LIMIT ?`).bind(lang, today(), n).all();
   return r.results || [];
 }
+function officeLd(lang, st) {
+  const fr = lang === 'fr';
+  const hours = [];
+  const parse = (v, days) => { const m = String(v || '').match(/(\d{1,2})[:h.]?(\d{2})?\s*[–-]\s*(\d{1,2})[:h.]?(\d{2})?/); if (m) hours.push({ '@type': 'OpeningHoursSpecification', dayOfWeek: days, opens: `${m[1].padStart(2, '0')}:${m[2] || '00'}`, closes: `${m[3].padStart(2, '0')}:${m[4] || '00'}` }); };
+  parse(st.hours_week, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']); parse(st.hours_sat, 'Saturday'); parse(st.hours_sun, 'Sunday');
+  const addr = { '@type': 'PostalAddress', addressLocality: 'Casablanca', addressRegion: 'Casablanca-Settat', postalCode: '20600', addressCountry: 'MA' };
+  const street = fr ? st.address_fr : st.address_ar; if (street) addr.streetAddress = street;
+  return {
+    '@context': 'https://schema.org', '@type': ['Attorney', 'LegalService'], '@id': SITE + '/#office',
+    name: fr ? 'Maître Elkhalifi Abdelkrim, avocat à Casablanca' : 'الأستاذ الخليفي عبد الكريم، محامٍ بالدار البيضاء',
+    alternateName: [fr ? 'الأستاذ الخليفي عبد الكريم' : 'Maître Elkhalifi Abdelkrim', 'Cabinet Elkhalifi', 'Avocat Elkhalifi Casablanca'],
+    url: SITE + (fr ? '/fr' : '/'), image: SITE + '/img/og.jpg', logo: SITE + '/img/avatar-192.jpg',
+    telephone: '+' + (intl(st.phone) || '212663417473'), email: st.email, priceRange: '$$',
+    address: addr, geo: { '@type': 'GeoCoordinates', latitude: 33.6033131, longitude: -7.5163551 },
+    hasMap: 'https://maps.app.goo.gl/TBDZTzGZH8xp4rPT7', openingHoursSpecification: hours,
+    availableLanguage: ['ar', 'fr'], knowsLanguage: ['ar', 'fr'],
+    areaServed: [...CITIES_EN.map((n) => ({ '@type': 'City', name: n })), { '@type': 'Country', name: 'Morocco' }],
+    knowsAbout: AREAS.map((a) => a.service),
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: fr ? 'Domaines d\u2019intervention' : 'مجالات الممارسة',
+      itemListElement: AREAS.map((a) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: a[lang].name, url: SITE + areaUrl(a.slug, lang) } })) },
+    founder: { '@type': 'Person', name: fr ? 'Abdelkrim Elkhalifi' : 'عبد الكريم الخليفي', jobTitle: fr ? 'Avocat au Barreau de Casablanca' : 'محامٍ بهيئة الدار البيضاء' },
+    memberOf: { '@type': 'Organization', name: fr ? 'Barreau de Casablanca' : 'هيئة المحامين بالدار البيضاء' },
+  };
+}
 async function homePage(env, req, lang) {
   const res = await env.ASSETS.fetch(req);
   if (!res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
   let t = await res.text();
   const [items, st] = await Promise.all([latest(env, lang, 3), getSettings(env)]);
   t = applySettings(t, lang, st);
+  t = t.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, ldTag(officeLd(lang, st)));
   t = items.length ? t.replace('<!--POSTS-->', items.map((a) => card(a, lang)).join('')) : t.replace(/<!--ARTICLES-->[\s\S]*?<!--\/ARTICLES-->/, '');
   return html(t, 200);
 }
@@ -301,15 +334,92 @@ async function articlePage(env, req, id) {
   const t = fill(await shell(env, req, lang), { title: `${a.title} | ${L.by}`, desc, canonical: `${SITE}/articles/${a.id}`, main, extraHead: ld + (preview ? '<meta name="robots" content="noindex">' : '') });
   return html(t, 200, preview ? { 'x-robots-tag': 'noindex' } : {});
 }
+/* ---------- SEO landing pages ---------- */
+const SEO_T = {
+  ar: { home: 'الرئيسية', areas: 'مجالات الممارسة', what: 'ما نقوم به', how: 'كيف نشتغل', docs: 'الوثائق المفيدة للموعد الأول', faq: 'أسئلة شائعة', other: 'مجالات أخرى',
+        cta: 'حجز موعد بالمكتب', call: 'اتصال', maroc: 'ملفاتكم في جميع مدن المغرب', marocLead: 'المكتب بالدار البيضاء، ونتابع ملفاتكم أمام محاكم الرباط ومراكش وطنجة وفاس وأكادير وغيرها.',
+        kicker: 'مكتب محاماة · الدار البيضاء', regions: 'المدن والجهات', cities: 'نستقبل موكلين من', allAreas: 'كل مجالات الممارسة', base: '/avocat-casablanca/', marocUrl: '/avocat-maroc' },
+  fr: { home: 'Accueil', areas: 'Domaines d\u2019intervention', what: 'Ce que nous faisons', how: 'Notre méthode', docs: 'Documents utiles pour le premier rendez-vous', faq: 'Questions fréquentes', other: 'Autres domaines',
+        cta: 'Prendre rendez-vous', call: 'Appeler', maroc: 'Vos dossiers dans tout le Maroc', marocLead: 'Cabinet à Casablanca, dossiers suivis devant les tribunaux de Rabat, Marrakech, Tanger, Fès, Agadir et ailleurs.',
+        kicker: 'Cabinet d\u2019avocat · Casablanca', regions: 'Villes et régions', cities: 'Nous recevons des clients de', allAreas: 'Tous les domaines', base: '/fr/avocat-casablanca/', marocUrl: '/fr/avocat-maroc' },
+};
+const areaUrl = (slug, lang) => SEO_T[lang].base + slug;
+function crumbs(lang, items) {
+  const all = [[SEO_T[lang].home, lang === 'fr' ? '/fr' : '/'], ...items];
+  const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: all.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) };
+  return { html: `<nav class="crumbs" aria-label="breadcrumb">${all.map(([n, u], i) => i < all.length - 1 ? `<a href="${u}">${esc(n)}</a>` : `<span aria-current="page">${esc(n)}</span>`).join(' <span aria-hidden="true">/</span> ')}</nav>`, ld };
+}
+const ldTag = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+function faqLd(faq) { return { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }; }
+function heroBlock(kicker, h1, lead, crumbHtml) {
+  return `<section class="hero">${zel}<div class="wrap" style="grid-template-columns:1fr;padding-block:clamp(36px,5.5vw,68px)"><div style="max-width:820px">${crumbHtml}<span class="kicker">${kicker}</span><h1>${esc(h1)}</h1><p class="lead">${esc(lead)}</p></div></div></section>`;
+}
+function ctaBlock(lang, st) {
+  const L = SEO_T[lang], tel = '+' + (intl(st.phone) || '212663417473');
+  return `<p class="cta"><a class="btn btn-main" href="${T[lang].home}#contact">${L.cta}</a> <a class="btn btn-ghost" href="tel:${tel}">${L.call} <bdi dir="ltr">${esc(st.phone)}</bdi></a></p>`;
+}
+async function areaPage(env, req, lang, slug) {
+  const A = AREAS.find((a) => a.slug === slug);
+  if (!A) return notFound(env, req);
+  const c = A[lang], L = SEO_T[lang], other = lang === 'ar' ? 'fr' : 'ar', st = await getSettings(env);
+  const canonical = SITE + areaUrl(slug, lang);
+  const cr = crumbs(lang, [[L.areas, (lang === 'fr' ? '/fr' : '/') + '#areas'], [c.name, areaUrl(slug, lang)]]);
+  const list = (arr, tag = 'ul') => `<${tag}>${arr.map((x) => `<li>${esc(x)}</li>`).join('')}</${tag}>`;
+  const main = `${heroBlock(L.kicker, c.h1, c.desc, cr.html)}
+<section class="band"><div class="wrap prose">
+ <p class="lead-p">${esc(c.intro)}</p>
+ <h2>${L.what}</h2>${list(c.items)}
+ <h2>${L.how}</h2>${list(c.steps, 'ol')}
+ <h2>${L.docs}</h2>${list(c.docs)}
+ ${ctaBlock(lang, st)}
+</div></section>
+<section class="band paper"><div class="wrap"><div class="head"><h2>${L.faq}</h2></div><div class="faq">${c.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section>
+<section class="band"><div class="wrap">
+ <div class="head"><h2>${L.other}</h2></div>
+ <div class="chips">${AREAS.filter((x) => x.slug !== slug).map((x) => `<a class="chip" href="${areaUrl(x.slug, lang)}">${esc(x[lang].name)}</a>`).join('')}</div>
+ <p style="margin-top:22px"><a href="${L.marocUrl}"><b>${L.maroc}</b></a> · ${esc(L.marocLead)}</p>
+</div></section>`;
+  const service = { '@context': 'https://schema.org', '@type': 'Service', name: c.h1, serviceType: A.service, description: c.desc, inLanguage: lang, url: canonical,
+    provider: { '@type': 'Attorney', '@id': SITE + '/#office', name: lang === 'fr' ? 'Maître Elkhalifi Abdelkrim' : 'الأستاذ الخليفي عبد الكريم' },
+    areaServed: [{ '@type': 'City', name: 'Casablanca' }, { '@type': 'Country', name: 'Morocco' }] };
+  const t = fill(await shell(env, req, lang), { title: c.title, desc: c.desc, canonical, main, alt: { lang, other: areaUrl(slug, other) },
+    extraHead: ldTag(service) + ldTag(cr.ld) + ldTag(faqLd(c.faq)) });
+  return html(t);
+}
+async function marocPage(env, req, lang) {
+  const c = MAROC[lang], L = SEO_T[lang], other = lang === 'ar' ? 'fr' : 'ar', st = await getSettings(env);
+  const canonical = SITE + L.marocUrl;
+  const cr = crumbs(lang, [[L.maroc, L.marocUrl]]);
+  const main = `${heroBlock(L.kicker, c.h1, c.desc, cr.html)}
+<section class="band"><div class="wrap prose">
+ <p class="lead-p">${esc(c.intro)}</p>
+ <h2>${L.how}</h2><ol>${c.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+ <h2>${L.regions}</h2>
+ ${c.regions.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}
+ ${ctaBlock(lang, st)}
+</div></section>
+<section class="band paper"><div class="wrap">
+ <div class="head"><h2>${L.areas}</h2></div>
+ <div class="chips">${AREAS.map((x) => `<a class="chip" href="${areaUrl(x.slug, lang)}">${esc(x[lang].name)}</a>`).join('')}</div>
+ <p class="muted-p" style="margin-top:22px">${L.cities} : ${CITIES[lang].map(esc).join(lang === 'ar' ? '، ' : ', ')}.</p>
+</div></section>`;
+  const t = fill(await shell(env, req, lang), { title: c.title, desc: c.desc, canonical, main, alt: { lang, other: SEO_T[other].marocUrl }, extraHead: ldTag(cr.ld) });
+  return html(t);
+}
+
 async function notFound(env, req) {
   const r = await env.ASSETS.fetch(new Request(new URL('/404.html', req.url)));
   return r.ok ? new Response(r.body, { status: 404, headers: r.headers }) : new Response('Not found', { status: 404 });
 }
 async function sitemap(env) {
-  const r = await env.DB.prepare(`SELECT id,updated_at FROM articles WHERE status='published' AND published_at<=?`).bind(today()).all();
-  const urls = ['/', '/fr.html', '/articles', '/articles/fr'].map((u) => `<url><loc>${SITE}${u}</loc></url>`)
-    .concat((r.results || []).map((a) => `<url><loc>${SITE}/articles/${a.id}</loc><lastmod>${(a.updated_at || '').slice(0, 10)}</lastmod></url>`));
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+  const r = await env.DB.prepare(`SELECT id,lang,updated_at FROM articles WHERE status='published' AND published_at<=?`).bind(today()).all();
+  const alt = (ar, fr) => `<xhtml:link rel="alternate" hreflang="ar" href="${SITE}${ar}"/><xhtml:link rel="alternate" hreflang="fr" href="${SITE}${fr}"/><xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${ar}"/>`;
+  const pair = (ar, fr, pr) => [ar, fr].map((u) => `<url><loc>${SITE}${u}</loc>${alt(ar, fr)}<priority>${pr}</priority></url>`).join('');
+  const urls = [pair('/', '/fr', '1.0'), pair('/avocat-maroc', '/fr/avocat-maroc', '0.8'),
+    ...AREAS.map((x) => pair(areaUrl(x.slug, 'ar'), areaUrl(x.slug, 'fr'), '0.9')),
+    `<url><loc>${SITE}/articles</loc><priority>0.6</priority></url><url><loc>${SITE}/articles/fr</loc><priority>0.6</priority></url>`,
+    ...(r.results || []).map((x) => `<url><loc>${SITE}/articles/${x.id}</loc><lastmod>${(x.updated_at || '').slice(0, 10)}</lastmod><priority>0.7</priority></url>`)];
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls.join('')}</urlset>`, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 }
 
 /* ---------- admin API ---------- */
@@ -517,8 +627,13 @@ export default {
       if (p.startsWith('/api/')) return await api(req, env, p);
       if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
       const page = (key, r) => r; // visits are counted by the page beacon (/api/hit)
-      if (p === '/' || p === '/index.html') return page('/', await homePage(env, req, 'ar'));
-      if (p === '/fr.html' || p === '/fr') return page('/fr', await homePage(env, req, 'fr'));
+      if (p === '/index.html') return Response.redirect(`${url.origin}/${url.search}`, 301);
+      if (p === '/fr.html' || p === '/fr/') return Response.redirect(`${url.origin}/fr${url.search}`, 301);
+      if (p === '/') return page('/', await homePage(env, req, 'ar'));
+      if (p === '/fr') return page('/fr', await homePage(env, new Request(new URL('/fr', req.url), req), 'fr'));
+      let sm;
+      if ((sm = p.match(/^\/(fr\/)?avocat-casablanca\/([a-z-]+)\/?$/))) return await areaPage(env, req, sm[1] ? 'fr' : 'ar', sm[2]);
+      if ((sm = p.match(/^\/(fr\/)?avocat-maroc\/?$/))) return await marocPage(env, req, sm[1] ? 'fr' : 'ar');
       if (p === '/articles' || p === '/articles/') return page('/articles', await listPage(env, req, 'ar'));
       if (p === '/articles/fr' || p === '/articles/fr/') return page('/articles/fr', await listPage(env, req, 'fr'));
       const m = p.match(/^\/articles\/(\d+)\/?$/);
