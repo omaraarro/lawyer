@@ -282,7 +282,7 @@ function officeLd(lang, st) {
     '@context': 'https://schema.org', '@type': ['Attorney', 'LegalService'], '@id': SITE + '/#office',
     name: fr ? 'Maître Elkhalifi Abdelkrim, avocat à Casablanca' : 'الأستاذ الخليفي عبد الكريم، محامٍ بالدار البيضاء',
     alternateName: [fr ? 'الأستاذ الخليفي عبد الكريم' : 'Maître Elkhalifi Abdelkrim', 'Cabinet Elkhalifi', 'Avocat Elkhalifi Casablanca'],
-    url: SITE + (fr ? '/fr' : '/'), image: SITE + '/img/og.jpg', logo: SITE + '/img/avatar-192.jpg',
+    url: SITE + (fr ? '/fr' : '/'), image: [SITE + '/img/og.jpg', SITE + '/img/avatar-192.jpg'], logo: { '@type': 'ImageObject', url: SITE + '/img/logo-512.png', width: 512, height: 512 },
     telephone: '+' + (intl(st.phone) || '212663417473'), email: st.email, priceRange: '$$',
     address: addr, geo: { '@type': 'GeoCoordinates', latitude: 33.6033131, longitude: -7.5163551 },
     hasMap: 'https://maps.app.goo.gl/TBDZTzGZH8xp4rPT7', openingHoursSpecification: hours,
@@ -301,7 +301,10 @@ async function homePage(env, req, lang) {
   let t = await res.text();
   const [items, st] = await Promise.all([latest(env, lang, 3), getSettings(env)]);
   t = applySettings(t, lang, st);
-  t = t.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, ldTag(officeLd(lang, st)));
+  const site = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '/#website', url: SITE + '/', name: 'الأستاذ الخليفي عبد الكريم',
+    alternateName: ['Maître Elkhalifi Abdelkrim', 'Avocat Elkhalifi Casablanca', 'elkhalifiabdelkrim.com'], inLanguage: ['ar', 'fr'], publisher: { '@id': SITE + '/#office' } };
+  const qa = [...t.matchAll(/<details><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].map((m) => [textOf(m[1]), textOf(m[2])]);
+  t = t.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, ldTag(officeLd(lang, st)) + ldTag(site) + (qa.length ? ldTag(faqLd(qa)) : ''));
   t = items.length ? t.replace('<!--POSTS-->', items.map((a) => card(a, lang)).join('')) : t.replace(/<!--ARTICLES-->[\s\S]*?<!--\/ARTICLES-->/, '');
   return html(t, 200);
 }
@@ -319,7 +322,7 @@ async function articlePage(env, req, id) {
   if (!a || (preview && !(await isAuthed(req, env)))) return notFound(env, req);
   const lang = a.lang === 'fr' ? 'fr' : 'ar', L = T[lang];
   const desc = a.excerpt || textOf(a.body).slice(0, 160);
-  const ld = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.title, datePublished: (a.published_at || '').slice(0, 10), dateModified: (a.updated_at || '').slice(0, 10), inLanguage: lang, author: { '@type': 'Person', name: L.by } }).replace(/</g, '\\u003c')}</script>`;
+  const ld = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: a.title.slice(0, 110), description: desc, image: SITE + '/img/og.jpg', mainEntityOfPage: `${SITE}/articles/${a.id}`, datePublished: (a.published_at || '').slice(0, 10), dateModified: (a.updated_at || a.published_at || '').slice(0, 10), inLanguage: lang, author: { '@type': 'Person', name: L.by, url: SITE + (lang === 'fr' ? '/fr' : '/') }, publisher: { '@type': 'Organization', '@id': SITE + '/#office', name: L.by, logo: { '@type': 'ImageObject', url: SITE + '/img/logo-512.png' } } }).replace(/</g, '\\u003c')}</script>`;
   const main = `<article>${preview ? '<p style="background:#fff3c4;color:#5a4500;text-align:center;margin:0;padding:10px;font-weight:600">Aperçu : cet article n\u2019est pas encore publié</p>' : ''}
  <header class="hero">${zel}<div class="wrap" style="grid-template-columns:1fr;padding-block:clamp(40px,6vw,72px)"><div style="max-width:780px">
   <a class="kicker" href="${L.list}" style="text-decoration:none">${L.articles}${a.category ? ' · ' + esc(a.category) : ''}</a>
@@ -331,7 +334,7 @@ async function articlePage(env, req, id) {
   <p class="cta"><a class="btn btn-main" href="${L.home}#contact">${L.book}</a> <a class="btn btn-ghost" href="${L.list}">${L.back}</a></p>
  </div></div>
 </article>`;
-  const t = fill(await shell(env, req, lang), { title: `${a.title} | ${L.by}`, desc, canonical: `${SITE}/articles/${a.id}`, main, extraHead: ld + (preview ? '<meta name="robots" content="noindex">' : '') });
+  const t = fill(await shell(env, req, lang), { title: a.title.length > 55 ? a.title : `${a.title} | ${L.by}`, desc, canonical: `${SITE}/articles/${a.id}`, main, extraHead: ld + (preview ? '<meta name="robots" content="noindex">' : '') });
   return html(t, 200, preview ? { 'x-robots-tag': 'noindex' } : {});
 }
 /* ---------- SEO landing pages ---------- */
@@ -613,6 +616,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
+    if (url.hostname === 'www.elkhalifiabdelkrim.com') return Response.redirect(`${SITE}${p}${url.search}`, 301); // one canonical host
     // static files (css, images, admin app) never touch the database
     if (p.startsWith('/admin/')) {
       const r = await env.ASSETS.fetch(req);
@@ -620,7 +624,8 @@ export default {
       h.set('x-robots-tag', 'noindex, nofollow'); h.set('cache-control', 'no-cache'); h.set('x-frame-options', 'DENY');
       return new Response(r.body, { status: r.status, headers: h });
     }
-    if (/\.(css|js|webp|jpg|png|svg|ico|txt|woff2?)$/.test(p)) return env.ASSETS.fetch(req);
+    if (p === '/google9ee534251431dca0.html') return new Response('google-site-verification: google9ee534251431dca0.html', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    if (/\.(css|js|webp|jpg|png|svg|ico|txt|woff2?|webmanifest)$/.test(p)) return env.ASSETS.fetch(req);
     try {
       await init(env.DB);
       if (p === '/api/hit' && req.method === 'POST') { const bodyText = (await req.text()).slice(0, 2000); ctx.waitUntil(recordHit(req, env, bodyText).catch((e) => console.error('hit', e))); return new Response(null, { status: 204 }); }

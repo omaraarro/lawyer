@@ -12,8 +12,8 @@ export const AREAS = [
   {
     slug: 'droit-de-la-famille', service: 'Family law',
     ar: {
-      name: 'قضايا الأسرة', h1: 'محامي قضايا الأسرة بالدار البيضاء',
-      title: 'محامي قضايا الأسرة بالدار البيضاء | طلاق، نفقة، حضانة',
+      name: 'قضايا الأسرة', h1: 'محامي الطلاق وقضايا الأسرة بالدار البيضاء',
+      title: 'محامي قضايا الأسرة الدار البيضاء | طلاق للشقاق، نفقة، حضانة',
       desc: 'محامي قضايا الأسرة بالدار البيضاء: الطلاق والتطليق للشقاق، النفقة، الحضانة، ثبوت الزوجية والإرث. متابعة الملفات أمام أقسام قضاء الأسرة بكل مدن المغرب.',
       intro: 'قضايا الأسرة من أكثر الملفات حساسية، لأنها تمس الأبناء والاستقرار المادي والنفسي للأسرة. نرافقكم أمام أقسام قضاء الأسرة بالدار البيضاء وباقي مدن المملكة، طبقاً لمدونة الأسرة، مع الحرص على الحلول الودية كلما كانت ممكنة وعلى الدفاع الحازم عندما يلزم ذلك.',
       items: ['التطليق للشقاق والطلاق الاتفاقي والطلاق الرجعي', 'النفقة ومراجعتها وأجرة الحضانة والسكن', 'الحضانة وزيارة المحضون والسفر بالأطفال', 'ثبوت الزوجية والنسب', 'الإرث وقسمة التركات', 'تذييل أحكام الطلاق الأجنبية بالصيغة التنفيذية'],
@@ -26,8 +26,8 @@ export const AREAS = [
       ],
     },
     fr: {
-      name: 'Droit de la famille', h1: 'Avocat en droit de la famille à Casablanca',
-      title: 'Avocat droit de la famille Casablanca | Divorce, pension, garde',
+      name: 'Droit de la famille', h1: 'Avocat en divorce et droit de la famille à Casablanca',
+      title: 'Avocat divorce Casablanca | Droit de la famille, pension, garde',
       desc: 'Avocat en droit de la famille à Casablanca : divorce, divorce pour discorde (chiqaq), pension alimentaire, garde, reconnaissance du mariage, successions. Dossiers suivis dans tout le Maroc.',
       intro: 'Les affaires familiales touchent ce qu’il y a de plus personnel : les enfants, le logement, la stabilité financière. Nous vous accompagnons devant les sections de la justice de la famille à Casablanca et dans les autres villes du Royaume, dans le cadre du Code de la famille (Moudawana), en privilégiant l’accord quand il est possible et une défense ferme quand il le faut.',
       items: ['Divorce pour discorde (chiqaq), divorce par consentement mutuel, répudiation', 'Pension alimentaire et sa révision, frais de garde et de logement', 'Garde des enfants, droit de visite, voyage avec les enfants', 'Reconnaissance du mariage et de la filiation', 'Successions et partage', 'Exequatur des jugements de divorce étrangers'],
@@ -44,7 +44,7 @@ export const AREAS = [
     slug: 'immobilier', service: 'Real estate law',
     ar: {
       name: 'العقار والتحفيظ', h1: 'محامي العقار والتحفيظ العقاري بالدار البيضاء',
-      title: 'محامي العقار بالدار البيضاء | التحفيظ، البيع، الكراء، الإفراغ',
+      title: 'محامي العقارات الدار البيضاء | التحفيظ، البيع، الكراء، الإفراغ',
       desc: 'محامي متخصص في نزاعات العقار بالدار البيضاء: التحفيظ العقاري والتعرضات، عقود البيع والكراء، الإفراغ ونزاعات الملكية. مواكبة قبل الشراء وبعده في كل المغرب.',
       intro: 'العقار غالباً أهم ما تملكه الأسر والمقاولات، وأي خطأ في العقد أو في الرسم العقاري قد يكلف سنوات من النزاع. نتدخل قبل التوقيع لتأمين المعاملة، وبعده للدفاع عن حقوقكم أمام المحاكم، في إطار مدونة الحقوق العينية ونظام التحفيظ العقاري.',
       items: ['مراجعة الوضعية القانونية للعقار قبل الشراء', 'مسطرة التحفيظ العقاري والتعرضات', 'نزاعات البيع، الوعد بالبيع والبيع في طور الإنجاز', 'الكراء السكني والتجاري ومراجعة السومة الكرائية', 'الإفراغ والاحتلال بدون سند', 'القسمة ونزاعات الشياع'],
@@ -75,7 +75,7 @@ export const AREAS = [
     slug: 'droit-du-travail', service: 'Employment law',
     ar: {
       name: 'قانون الشغل', h1: 'محامي نزاعات الشغل بالدار البيضاء',
-      title: 'محامي الشغل بالدار البيضاء | الطرد التعسفي، التعويض، حوادث الشغل',
+      title: 'محامي قضايا الشغل الدار البيضاء | الطرد التعسفي، التعويض، حوادث الشغل',
       desc: 'محامي قانون الشغل بالدار البيضاء للأجراء والمشغلين: الطرد التعسفي والتعويضات، الأجور، حوادث الشغل والأمراض المهنية. متابعة الملفات أمام محاكم المغرب.',
       intro: 'نزاعات الشغل تحتاج إلى سرعة في التحرك واحترام دقيق للمساطر، لأن مدونة الشغل تحدد آجالاً وشكليات صارمة. نؤازر الأجراء للمطالبة بحقوقهم، ونواكب المشغلين لتدبير العلاقات المهنية وتفادي النزاعات أو الدفاع فيها.',
       items: ['الطرد التعسفي والتعويض عن الفصل والإخطار والضرر', 'الأجور والساعات الإضافية والعطل', 'حوادث الشغل والأمراض المهنية', 'المسطرة التأديبية ومحاولة الصلح أمام مفتشية الشغل', 'صياغة ومراجعة عقود الشغل للمشغلين'],
@@ -89,7 +89,7 @@ export const AREAS = [
     },
     fr: {
       name: 'Droit du travail', h1: 'Avocat en droit du travail à Casablanca',
-      title: 'Avocat droit du travail Casablanca | Licenciement abusif, indemnités',
+      title: 'Avocat droit du travail Casablanca | Licenciement abusif, indemnité',
       desc: 'Avocat en droit du travail à Casablanca, pour salariés et employeurs : licenciement abusif et indemnités, salaires, accidents du travail. Dossiers suivis devant les tribunaux du Maroc.',
       intro: 'Un litige du travail demande d’agir vite et de respecter des procédures précises, car le Code du travail fixe des délais et des formes stricts. Nous assistons les salariés pour faire valoir leurs droits, et accompagnons les employeurs pour gérer la relation de travail, prévenir les conflits ou se défendre.',
       items: ['Licenciement abusif : indemnités de préavis, de licenciement et dommages-intérêts', 'Salaires, heures supplémentaires et congés', 'Accidents du travail et maladies professionnelles', 'Procédure disciplinaire et conciliation devant l’inspection du travail', 'Rédaction et revue des contrats de travail pour les employeurs'],
@@ -106,7 +106,7 @@ export const AREAS = [
     slug: 'droit-des-affaires', service: 'Business law',
     ar: {
       name: 'الأعمال والشركات', h1: 'محامي الأعمال والشركات بالدار البيضاء',
-      title: 'محامي الأعمال والشركات بالدار البيضاء | عقود، شيكات، نزاعات تجارية',
+      title: 'محامي الشيكات والقضايا التجارية الدار البيضاء | شيك بدون رصيد، عقود',
       desc: 'محامي الأعمال بالدار البيضاء: تأسيس الشركات، صياغة العقود، الأوراق التجارية والشيكات، النزاعات أمام المحاكم التجارية وصعوبات المقاولة.',
       intro: 'الدار البيضاء هي العاصمة الاقتصادية للمملكة، والمقاولات بها تحتاج إلى محام يفهم واقع السوق بقدر ما يفهم النصوص. نواكب المقاولين والشركات الصغرى والمتوسطة في الحياة اليومية للمقاولة، وندافع عن مصالحها أمام المحاكم التجارية.',
       items: ['تأسيس الشركات وتعديل أنظمتها الأساسية', 'صياغة ومراجعة العقود التجارية', 'الشيكات والكمبيالات والأوامر بالأداء', 'النزاعات بين الشركاء والمسيرين', 'النزاعات أمام المحاكم التجارية', 'مساطر صعوبات المقاولة'],
@@ -137,7 +137,7 @@ export const AREAS = [
     slug: 'droit-penal', service: 'Criminal defense',
     ar: {
       name: 'القضايا الجنائية', h1: 'محامي القضايا الجنائية بالدار البيضاء',
-      title: 'محامي جنائي بالدار البيضاء | الحراسة النظرية، التحقيق، الجلسات',
+      title: 'محامي قضايا جنائية الدار البيضاء | الحراسة النظرية، التحقيق، الجلسات',
       desc: 'محامي القضايا الجنائية والجنحية بالدار البيضاء: المؤازرة خلال الحراسة النظرية، التحقيق، الجلسات، الشكايات والمطالب المدنية للضحايا. تدخل أمام محاكم المملكة.',
       intro: 'في المادة الجنائية، كل ساعة مهمة، وكل تصريح قد يكون له أثر على مآل الملف. نؤازر المشتبه فيهم والمتهمين في جميع مراحل المسطرة، كما ندافع عن الضحايا ونقدم شكاياتهم ومطالبهم المدنية، مع الاحترام التام للسر المهني.',
       items: ['الاتصال بالموقوف خلال الحراسة النظرية', 'المؤازرة أمام قاضي التحقيق والنيابة العامة', 'الدفاع أمام غرف الجنح والجنايات', 'طلبات السراح المؤقت', 'الشكايات المباشرة والمطالب المدنية للضحايا', 'الطعون بالاستئناف والنقض'],
@@ -223,6 +223,37 @@ export const AREAS = [
         ['Quel délai pour attaquer une décision administrative ?', 'En règle générale soixante jours à compter de la publication ou de la notification : il faut agir vite.'],
         ['Mon terrain a été pris sans indemnité, que faire ?', 'Une indemnisation peut être demandée devant le tribunal administratif, dans le cadre de l’expropriation ou en cas de voie de fait.'],
         ['Faut-il un recours gracieux avant le tribunal ?', 'Pas toujours, mais il peut être utile et a un effet sur les délais. Nous le déterminons selon votre dossier.'],
+      ],
+    },
+  },
+  {
+    slug: 'accidents-de-la-circulation', service: 'Traffic accident compensation',
+    ar: {
+      name: 'حوادث السير', h1: 'محامي حوادث السير بالدار البيضاء',
+      title: 'محامي حوادث السير الدار البيضاء | التعويض عن الحوادث وشركات التأمين',
+      desc: 'محامي حوادث السير بالدار البيضاء: المطالبة بالتعويض عن الأضرار الجسمانية للضحايا وذوي حقوقهم، الخبرة الطبية، النزاع مع شركات التأمين، أمام محاكم المغرب.',
+      intro: 'بعد حادثة سير، يجد الضحية أو أسرته أنفسهم أمام إجراءات معقدة وشركات تأمين لها محاموها. ينظم التعويض عن الأضرار البدنية الناتجة عن حوادث السير بالمغرب ظهير 2 أكتوبر 1984، وهو يحدد طريقة احتساب التعويض بدقة. دورنا أن نحرص على أن تحصلوا على كل ما يخوله لكم القانون، دون إغفال أي ضرر.',
+      items: ['التعويض عن الأضرار الجسمانية والعجز', 'تعويض ذوي حقوق الضحية المتوفى', 'تتبع الخبرة الطبية ومناقشة نسبة العجز', 'المفاوضة والنزاع مع شركات التأمين', 'المطالبة المدنية أمام المحكمة الزجرية أو المدنية', 'تنفيذ الأحكام واستخلاص التعويض'],
+      steps: ['الاطلاع على محضر الحادثة والشواهد الطبية', 'تقدير التعويض الممكن وشرح المسطرة', 'تتبع الخبرة الطبية والجلسات', 'استخلاص التعويض من شركة التأمين'],
+      docs: ['محضر الحادثة أو مراجعه', 'الشواهد الطبية وفواتير العلاج', 'ما يثبت الدخل قبل الحادثة', 'رسم الإراثة في حالة الوفاة'],
+      faq: [
+        ['ما هو القانون الذي يطبق على التعويض عن حوادث السير؟', 'ظهير 2 أكتوبر 1984 المتعلق بتعويض المصابين في حوادث تسببت فيها عربات برية ذات محرك، وهو يحدد عناصر التعويض وطريقة احتسابها.'],
+        ['هل يجب انتظار الحكم الجنائي للمطالبة بالتعويض؟', 'يمكن المطالبة بالتعويض كطرف مدني أمام المحكمة الزجرية التي تنظر في الحادثة، أو أمام المحكمة المدنية حسب الحالة.'],
+        ['هل يمكن قبول عرض الصلح من شركة التأمين؟', 'يمكن ذلك، لكن من الأفضل مراجعة العرض مع محام قبل التوقيع، للتأكد من أنه يغطي كل الأضرار التي يخولها القانون.'],
+      ],
+    },
+    fr: {
+      name: 'Accidents de la circulation', h1: 'Avocat accidents de la circulation à Casablanca',
+      title: 'Avocat accident de la route Casablanca | Indemnisation, assurances',
+      desc: 'Avocat en accidents de la circulation à Casablanca : indemnisation des préjudices corporels des victimes et de leurs ayants droit, expertise médicale, litiges avec les assurances, partout au Maroc.',
+      intro: 'Après un accident de la route, la victime ou sa famille fait face à des démarches complexes et à des compagnies d\u2019assurance bien conseillées. Au Maroc, l\u2019indemnisation des dommages corporels causés par les accidents de la circulation est régie par le dahir du 2 octobre 1984, qui fixe précisément le mode de calcul. Notre rôle : vous faire obtenir tout ce que la loi vous accorde, sans oublier aucun préjudice.',
+      items: ['Indemnisation des préjudices corporels et de l\u2019incapacité', 'Indemnisation des ayants droit en cas de décès', 'Suivi de l\u2019expertise médicale et discussion du taux d\u2019incapacité', 'Négociation et contentieux avec les assurances', 'Constitution de partie civile devant le juge pénal ou action civile', 'Exécution des jugements et recouvrement de l\u2019indemnité'],
+      steps: ['Étude du procès-verbal et des certificats médicaux', 'Estimation de l\u2019indemnité et explication de la procédure', 'Suivi de l\u2019expertise et des audiences', 'Recouvrement auprès de l\u2019assurance'],
+      docs: ['Procès-verbal de l\u2019accident ou ses références', 'Certificats médicaux et factures de soins', 'Justificatifs de revenus avant l\u2019accident', 'Acte d\u2019hérédité en cas de décès'],
+      faq: [
+        ['Quel texte s\u2019applique à l\u2019indemnisation ?', 'Le dahir du 2 octobre 1984 relatif à l\u2019indemnisation des victimes d\u2019accidents causés par des véhicules terrestres à moteur, qui fixe les éléments et le calcul de l\u2019indemnité.'],
+        ['Faut-il attendre le jugement pénal ?', 'La victime peut se constituer partie civile devant la juridiction pénale saisie de l\u2019accident, ou agir devant le juge civil selon le cas.'],
+        ['Puis-je accepter l\u2019offre de l\u2019assurance ?', 'C\u2019est possible, mais faites-la vérifier par un avocat avant de signer pour vous assurer qu\u2019elle couvre tous vos préjudices.'],
       ],
     },
   },
